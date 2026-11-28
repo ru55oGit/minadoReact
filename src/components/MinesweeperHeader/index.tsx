@@ -21,12 +21,19 @@ interface MinesweeperHeaderProps {
 // contador clásico del buscaminas de Windows. Esta sí se queda en
 // gris/negro (es una "pantalla" aparte, no parte del marco biselado
 // rojo/blanco).
-function LedScreen({ children }: { children: ReactNode }) {
+// `width` fijo e igual en las dos pantallitas (conteo de minas y vidas)
+// — pedido real: "que el div de los números de minas tenga el mismo
+// ancho que el div de los corazones". boxSizing:border-box para que el
+// width declarado incluya el borde/padding, sino los 2px de borde +
+// 12px de padding horizontal lo desalinean de nuevo.
+function LedScreen({ children, width }: { children: ReactNode; width: { xs: number; sm: number } }) {
   return (
     <Box
       sx={{
         display: "flex",
         alignItems: "center",
+        justifyContent: "center",
+        boxSizing: "border-box",
         backgroundColor: "#200000",
         border: "2px solid",
         borderTopColor: "#7b7b7b",
@@ -35,6 +42,7 @@ function LedScreen({ children }: { children: ReactNode }) {
         borderBottomColor: "#ffffff",
         px: "6px",
         gap: "4px",
+        width,
         height: { xs: 32, sm: 36 },
       }}
     >
@@ -43,10 +51,12 @@ function LedScreen({ children }: { children: ReactNode }) {
   );
 }
 
+const LED_SCREEN_WIDTH = { xs: 80, sm: 86 };
+
 function LedDigits({ value }: { value: number }) {
   const text = String(Math.max(0, Math.min(999, value))).padStart(3, "0");
   return (
-    <LedScreen>
+    <LedScreen width={LED_SCREEN_WIDTH}>
       {text.split("").map((digit, i) => (
         <Box
           key={i}
@@ -72,7 +82,7 @@ function LedDigits({ value }: { value: number }) {
 // misma tipografia").
 function LivesDisplay({ lives }: { lives: number }) {
   return (
-    <LedScreen>
+    <LedScreen width={LED_SCREEN_WIDTH}>
       {Array.from({ length: 3 }, (_, i) => (
         <HeartIcon
           key={i}

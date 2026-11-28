@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import ClassicFlagIcon from "../icons/ClassicFlagIcon";
 import MineIcon from "../icons/MineIcon";
+import SmileyIcon from "../icons/SmileyIcon";
+import HeartIcon from "../icons/HeartIcon";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { BEVEL_LIGHT, BEVEL_DARK, HIDDEN_BG, REVEALED_BG, FOUND_BG, EXPLODED_BG, NUMBER_COLORS } from "../boardTheme";
 
@@ -56,6 +58,70 @@ function buildCardDisplay(word: string, blanks: number[], revealedBlanks: number
     .split("")
     .map((ch, i) => (stillBlank.has(i) ? "_" : ch))
     .join("");
+}
+
+// Contador de minas de juguete para la vidriera: baja de a uno por cada
+// bandera "acertada" de la animación, nunca llega a representar un
+// conteo real.
+const DEMO_PENDING_START = 9;
+
+// Versión achicada del header real del buscaminas (MinesweeperHeader) —
+// a escala completa no entraba en los 220px de la vidriera (pedido real:
+// "ponele el header del buscaminas... achicala un poquito para que
+// entre"), así que acá son medidas propias, más chicas, en vez de
+// reusar los breakpoints del header real (pensados para el ancho de
+// pantalla real, no para este recuadro fijo).
+function MiniLedScreen({ children }: { children: ReactNode }) {
+  return (
+    <Box
+      sx={{
+        display: "flex", alignItems: "center", justifyContent: "center",
+        boxSizing: "border-box",
+        backgroundColor: "#200000",
+        border: "2px solid",
+        borderTopColor: "#7b7b7b", borderLeftColor: "#7b7b7b",
+        borderRightColor: "#ffffff", borderBottomColor: "#ffffff",
+        px: "4px", gap: "2px",
+        width: 52, height: 20,
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+
+function MiniHeader({ pending, lives, exploded }: { pending: number; lives: number; exploded: boolean }) {
+  const digits = String(Math.max(0, pending)).padStart(3, "0").split("");
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <MiniLedScreen>
+        {digits.map((digit, i) => (
+          <Box key={i} sx={{ width: 9, textAlign: "center", fontFamily: "monospace", fontWeight: 800, fontSize: 13, color: "#ff3b3b" }}>
+            {digit}
+          </Box>
+        ))}
+      </MiniLedScreen>
+
+      <Box
+        sx={{
+          display: "flex", alignItems: "center", justifyContent: "center",
+          width: 22, height: 22, boxSizing: "border-box",
+          backgroundColor: HIDDEN_BG,
+          borderStyle: "solid", borderWidth: "2px",
+          borderTopColor: BEVEL_LIGHT, borderLeftColor: BEVEL_LIGHT,
+          borderRightColor: BEVEL_DARK, borderBottomColor: BEVEL_DARK,
+        }}
+      >
+        <SmileyIcon mood={exploded ? "sad" : "happy"} sx={{ fontSize: 17 }} />
+      </Box>
+
+      <MiniLedScreen>
+        {Array.from({ length: 3 }, (_, i) => (
+          <HeartIcon key={i} filled={i < lives} sx={{ fontSize: 11, color: i < lives ? "#ff3b3b" : "#5a2020" }} />
+        ))}
+      </MiniLedScreen>
+    </Box>
+  );
 }
 
 function CardPreview({ text }: { text: string }) {
@@ -119,6 +185,8 @@ export default function HomePreviewBoard() {
 
   const card1Text = buildCardDisplay(card1Word, card1Blanks, revealedBlanksForCard(1, frame.lettersRevealed));
   const card2Text = buildCardDisplay(card2Word, card2Blanks, revealedBlanksForCard(2, frame.lettersRevealed));
+  const pending = DEMO_PENDING_START - frame.flags.length;
+  const lives = frame.exploded ? 2 : 3;
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
@@ -136,6 +204,8 @@ export default function HomePreviewBoard() {
           maxWidth: 220,
         }}
       >
+        <MiniHeader pending={pending} lives={lives} exploded={!!frame.exploded} />
+        <Box sx={{ height: "6px" }} />
         <Box
           sx={{
             display: "grid",

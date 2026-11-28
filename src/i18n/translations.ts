@@ -60,10 +60,13 @@ export interface Translation {
   allLettersFound: string;
   outOfLives: string;
   riskWithWhatYouFound: string;
-  clueLabel: (n: number) => string;
+  cluesTitle: string;
   finalWordQuestion: string;
   correctLabel: string;
   wasLabel: (answer: string) => string;
+  statsRestartsLabel: string;
+  statsMinesLabel: string;
+  statsCluesLabel: string;
   shareButton: string;
   copiedLabel: string;
   bonusInviteTitle: string;
@@ -113,7 +116,7 @@ const es: Translation = {
   unlocksOn: (day) => `Se desbloquea el ${day}`,
   buttonLocked: "Bloqueado",
   buttonPlay: "Jugar",
-  buttonSeeResult: "Ver resultado",
+  buttonSeeResult: "Resultado",
   bonusLabel: "Bonus",
   bonusAvailable: "¡Disponible!",
   bonusLockedMessage: "Completá todos los días de la semana",
@@ -136,10 +139,13 @@ const es: Translation = {
   allLettersFound: "¡Encontraste todas las letras!",
   outOfLives: "¡Te quedaste sin vidas!",
   riskWithWhatYouFound: "Arriesgá con lo que encontraste.",
-  clueLabel: (n) => `Pista ${n}`,
+  cluesTitle: "Pistas",
   finalWordQuestion: "¿Cuál es la palabra final?",
   correctLabel: "¡Correcto!",
   wasLabel: (answer) => `Era: ${answer}`,
+  statsRestartsLabel: "Reinicios",
+  statsMinesLabel: "Minas",
+  statsCluesLabel: "Pistas",
   shareButton: "Compartir resultado",
   copiedLabel: "¡Copiado!",
   bonusInviteTitle: "¿Te copaste? Hay más pistas esperando.",
@@ -187,7 +193,7 @@ const en: Translation = {
   unlocksOn: (day) => `Unlocks on ${day}`,
   buttonLocked: "Locked",
   buttonPlay: "Play",
-  buttonSeeResult: "See result",
+  buttonSeeResult: "Result",
   bonusLabel: "Bonus",
   bonusAvailable: "Available!",
   bonusLockedMessage: "Finish every day of the week",
@@ -210,10 +216,13 @@ const en: Translation = {
   allLettersFound: "You found every letter!",
   outOfLives: "You're out of lives!",
   riskWithWhatYouFound: "Take a guess with what you found.",
-  clueLabel: (n) => `Clue ${n}`,
+  cluesTitle: "Clues",
   finalWordQuestion: "What's the final word?",
   correctLabel: "Correct!",
   wasLabel: (answer) => `It was: ${answer}`,
+  statsRestartsLabel: "Restarts",
+  statsMinesLabel: "Mines",
+  statsCluesLabel: "Clues",
   shareButton: "Share result",
   copiedLabel: "Copied!",
   bonusInviteTitle: "Into it? There's more clues waiting.",
@@ -261,7 +270,7 @@ const pt: Translation = {
   unlocksOn: (day) => `Libera ${day}`,
   buttonLocked: "Bloqueado",
   buttonPlay: "Jogar",
-  buttonSeeResult: "Ver resultado",
+  buttonSeeResult: "Resultado",
   bonusLabel: "Bonus",
   bonusAvailable: "Disponivel!",
   bonusLockedMessage: "Complete todos os dias da semana",
@@ -284,10 +293,13 @@ const pt: Translation = {
   allLettersFound: "Voce encontrou todas as letras!",
   outOfLives: "Voce ficou sem vidas!",
   riskWithWhatYouFound: "Arrisque com o que encontrou.",
-  clueLabel: (n) => `Pista ${n}`,
+  cluesTitle: "Pistas",
   finalWordQuestion: "Qual e a palavra final?",
   correctLabel: "Correto!",
   wasLabel: (answer) => `Era: ${answer}`,
+  statsRestartsLabel: "Reinícios",
+  statsMinesLabel: "Minas",
+  statsCluesLabel: "Pistas",
   shareButton: "Compartilhar resultado",
   copiedLabel: "Copiado!",
   bonusInviteTitle: "Curtiu? Tem mais pistas esperando.",

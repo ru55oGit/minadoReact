@@ -126,7 +126,7 @@ export default function Board({ grid, interactive, flagMode, onReveal, onFlag }:
                   borderLeftColor: isSunken ? BEVEL_DARK : BEVEL_LIGHT,
                   borderRightColor: isSunken ? BEVEL_LIGHT : BEVEL_DARK,
                   borderBottomColor: isSunken ? BEVEL_LIGHT : BEVEL_DARK,
-                  fontWeight: 800,
+                  fontWeight: 900,
                   fontSize: { xs: 10, sm: 12 },
                   fontFamily: "monospace",
                   cursor: isHidden && interactive ? "pointer" : "default",

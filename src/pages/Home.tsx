@@ -130,7 +130,7 @@ export default function Home() {
           <Typography sx={{ fontSize: 22, fontWeight: 800, color: "#262a33", mb: 1.5 }}>
             {t.weekSection}
           </Typography>
-          <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 1.5 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1.5 }}>
             {dayTiles.map((tile) => {
               const label = !tile.available
                 ? t.unlocksOn(tile.label)

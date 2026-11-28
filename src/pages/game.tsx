@@ -26,7 +26,8 @@ import {
   getPuzzleForDayKey,
   dateKeyForDayKey,
 } from "../data/dailyPuzzles";
-import { getDayProgress, saveDayProgress, scopeKeyFor, bonusScopeKey, isBonusUnlocked } from "../utils/minadoProgress";
+import { getDayProgress, saveDayProgress, incrementRestartCount, scopeKeyFor, bonusScopeKey, isBonusUnlocked } from "../utils/minadoProgress";
+import { MinadoGrid } from "../game/types";
 import { buildShareText } from "../utils/shareText";
 import { getRecommendedBreakPoint, getSyllableBreakPoint } from "../utils/syllableBreak";
 import { BEVEL_LIGHT, BEVEL_DARK, HIDDEN_BG } from "../components/boardTheme";
@@ -48,6 +49,29 @@ function buildClueRanges(words: string[]) {
 
 function normalize(word: string): string {
   return word.trim().toUpperCase();
+}
+
+// Estadísticas de cómo terminó la partida — pedido real: "estadísticas
+// de las minas y pistas encontradas". "Minas" son bombas pisadas
+// directo (celda "exploded"); una bandera equivocada también resta una
+// vida, pero esa celda queda "revealed" normal, no cuenta acá.
+function countExplodedMines(grid: MinadoGrid): number {
+  let count = 0;
+  grid.forEach((row) => row.forEach((cell) => { if (cell.state === "exploded") count += 1; }));
+  return count;
+}
+
+function countCompletedClues(
+  foundLetters: { sourceIndex: number }[],
+  clueRanges: { start: number; length: number }[],
+): number {
+  const foundSet = new Set(foundLetters.map((f) => f.sourceIndex));
+  return clueRanges.filter((range) => {
+    for (let i = range.start; i < range.start + range.length; i += 1) {
+      if (!foundSet.has(i)) return false;
+    }
+    return true;
+  }).length;
 }
 
 type Stage = "play" | "done";
@@ -83,6 +107,15 @@ export default function Game() {
 
   const [stage, setStage] = useState<Stage>("play");
   const [finalCorrect, setFinalCorrect] = useState<boolean | null>(null);
+  // Mostrados en la pantalla de resultado — pedido real: "un contador
+  // por día de cuántas veces reinició el buscavidas... y estadísticas de
+  // las minas y pistas encontradas".
+  const [doneStats, setDoneStats] = useState({ restartCount: 0, minesExploded: 0, cluesFound: 0 });
+  // Grilla a mostrar en la pantalla de resultado — por default la del
+  // tablero en vivo, pero al volver a ver un día YA jugado (desde la
+  // Home, "Ver resultado") se pisa con el snapshot guardado (ver abajo),
+  // porque el tablero en vivo arranca vacío de nuevo en esa visita.
+  const [finalGrid, setFinalGrid] = useState<MinadoGrid | null>(null);
   const [copied, setCopied] = useState(false);
   // En mobile no hay botón derecho — este toggle decide si un toque
   // revela o marca con bandera. En desktop el click derecho marca
@@ -114,6 +147,10 @@ export default function Game() {
     setClueOrders(emptyClueOrders());
     setAnswerChars(Array.from({ length: puzzle.answer.length }, () => ""));
     setKeyboardOpen(false);
+    // Pedido real: "cada vez que tocás la carita para reiniciar, que se
+    // auto seleccione Revelar" — arranca en modo seguro, no en el modo
+    // de la última partida.
+    setFlagMode(false);
   }
 
   // Si el día activo cambia (otro día de la semana, bonus, otro idioma,
@@ -126,6 +163,8 @@ export default function Game() {
     const progress = getDayProgress(scopeKey);
     if (progress.status === "completed") {
       setFinalCorrect(progress.correct);
+      setDoneStats({ restartCount: progress.restartCount, minesExploded: progress.minesExploded, cluesFound: progress.cluesFound });
+      setFinalGrid(progress.finalGrid);
       setStage("done");
       return;
     }
@@ -149,6 +188,7 @@ export default function Game() {
     // TODO: enganchar acá el SDK de ads real (useRewardedAd, como en el
     // resto del hub) cuando Minado se sume al sistema de ads — por ahora
     // el "premio" es inmediato.
+    incrementRestartCount(scopeKey);
     setRewardModalOpen(false);
     resetGame();
   }
@@ -190,12 +230,15 @@ export default function Game() {
       if (chars.length !== puzzle.answer.length) return;
       if (chars.some((ch) => ch.length === 0)) return;
       const correct = normalize(chars.join("")) === normalize(puzzle.answer);
-      saveDayProgress(scopeKey, correct);
+      const stats = { minesExploded: countExplodedMines(board.grid), cluesFound: countCompletedClues(board.foundLetters, clueRanges), finalGrid: board.grid };
+      saveDayProgress(scopeKey, correct, stats);
+      setDoneStats({ restartCount: getDayProgress(scopeKey).restartCount, minesExploded: stats.minesExploded, cluesFound: stats.cluesFound });
+      setFinalGrid(board.grid);
       setFinalCorrect(correct);
       setKeyboardOpen(false);
       setStage("done");
     },
-    [puzzle, scopeKey],
+    [puzzle, scopeKey, board.grid, board.foundLetters, clueRanges],
   );
 
   // La Ñ solo tiene sentido en español — en/pt (en esta versión, sin
@@ -252,7 +295,9 @@ export default function Game() {
   // en vez de cortar en cualquier letra, busca el límite de sílaba más
   // grande que entre en la fila, y recién ahí baja el resto a la
   // siguiente (nunca parte una sílaba al medio).
-  const answerTileSize = 34;
+  // Mismo tamaño que las casillas de las pistas (ClueLetterSlots) —
+  // pedido real: "achica las letras al mismo tamaño que las pistas".
+  const answerTileSize = 28;
   const charsPerRow = Math.max(6, Math.floor((Math.min(520, windowWidth) - 48 + 1.6) / (answerTileSize + 1.6)));
   const answerWord = puzzle.answer;
   const maxChunkLength = Math.max(2, charsPerRow - 1);
@@ -272,7 +317,7 @@ export default function Game() {
           width: answerTileSize, height: answerTileSize, borderRadius: "6px",
           border: `2px solid ${ACCENT}`, backgroundColor: "#fff",
           display: "flex", alignItems: "center", justifyContent: "center",
-          fontWeight: 800, fontSize: 15, color: "#333",
+          fontWeight: 800, fontSize: 14, color: "#333",
           cursor: "pointer",
         }}
       >
@@ -390,13 +435,20 @@ export default function Game() {
                 </Box>
               )}
 
+              <Typography sx={{ fontWeight: 800, fontSize: 13, color: "#333", textAlign: "left" }}>{t.cluesTitle}</Typography>
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 {puzzle.clueWords.map((_, i) => (
                   <Box
                     key={i}
                     sx={{
-                      backgroundColor: "#fff5f5",
-                      border: `1px solid ${ACCENT}`,
+                      // Mismo fondo que el botón inactivo "Bandera" del
+                      // selector Revelar/Bandera, y borde del mismo gris
+                      // que su texto (pedido real: "que las cards de las
+                      // pistas tengan el mismo fondo que esa imagen, y
+                      // el borde sea el mismo que el color de las
+                      // letras").
+                      backgroundColor: "#eeeeee",
+                      border: "2px solid #888",
                       borderRadius: 2,
                       p: 1,
                       display: "flex",
@@ -405,7 +457,6 @@ export default function Game() {
                       gap: 0.75,
                     }}
                   >
-                    <Typography sx={{ fontWeight: 800, fontSize: 10, color: "#333" }}>{t.clueLabel(i + 1)}</Typography>
                     <ClueLetterSlots letters={clueOrders[i]} />
                   </Box>
                 ))}
@@ -428,12 +479,12 @@ export default function Game() {
                   {t.finalWordQuestion}
                 </Typography>
 
-                <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                  <Box sx={{ display: "flex", justifyContent: "center", gap: "6px" }}>
+                <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "5px" }}>
+                  <Box sx={{ display: "flex", justifyContent: "center", gap: "5px" }}>
                     {answerRow1.map((ch, i) => renderAnswerTile(ch, i))}
                   </Box>
                   {answerRow2.length > 0 && (
-                    <Box sx={{ display: "flex", justifyContent: "center", gap: "6px" }}>
+                    <Box sx={{ display: "flex", justifyContent: "center", gap: "5px" }}>
                       {answerRow2.map((ch, i) => renderAnswerTile(ch, answerRow1.length + i))}
                     </Box>
                   )}
@@ -448,6 +499,55 @@ export default function Game() {
               <Typography sx={{ textAlign: "center", fontWeight: 800, color: finalCorrect ? "#2ecc71" : ACCENT }}>
                 {finalCorrect ? t.correctLabel : t.wasLabel(puzzle.answer)}
               </Typography>
+
+              {/* Grilla tal como quedó al terminar (pedido real: "mostrar
+                  la grilla con el último estado con el que terminó"), no
+                  interactiva — nunca más se puede tocar una vez
+                  terminado el día. */}
+              <Box
+                sx={{
+                  backgroundColor: HIDDEN_BG,
+                  borderStyle: "solid",
+                  borderWidth: "4px",
+                  borderTopColor: BEVEL_LIGHT,
+                  borderLeftColor: BEVEL_LIGHT,
+                  borderRightColor: BEVEL_DARK,
+                  borderBottomColor: BEVEL_DARK,
+                  p: "8px",
+                }}
+              >
+                <Board grid={finalGrid ?? board.grid} interactive={false} flagMode={false} onReveal={() => {}} onFlag={() => {}} />
+              </Box>
+
+              {/* Estadísticas de la partida (pedido real: "un contador
+                  por día de cuántas veces reinició el buscavidas... y
+                  estadísticas de las minas y pistas encontradas"). */}
+              <Box sx={{ display: "flex", justifyContent: "center", gap: 1, width: "100%" }}>
+                {[
+                  { label: t.statsRestartsLabel, value: String(doneStats.restartCount) },
+                  { label: t.statsMinesLabel, value: String(doneStats.minesExploded) },
+                  { label: t.statsCluesLabel, value: `${doneStats.cluesFound}/${puzzle.clueWords.length}` },
+                ].map((stat, i) => (
+                  <Box
+                    key={i}
+                    sx={{
+                      flex: 1,
+                      backgroundColor: "#eeeeee",
+                      border: "2px solid #888",
+                      borderRadius: 2,
+                      p: 1,
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: 0.25,
+                    }}
+                  >
+                    <Typography sx={{ fontWeight: 800, fontSize: 20, color: "#333" }}>{stat.value}</Typography>
+                    <Typography sx={{ fontWeight: 700, fontSize: 11, color: "#777", textAlign: "center" }}>{stat.label}</Typography>
+                  </Box>
+                ))}
+              </Box>
+
               <Button onClick={handleCopyShare} variant="contained" sx={{ backgroundColor: "#333", fontWeight: 800, borderRadius: 999, py: 1.2 }}>
                 {copied ? t.copiedLabel : t.shareButton}
               </Button>
