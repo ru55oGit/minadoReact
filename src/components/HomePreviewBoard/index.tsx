@@ -82,7 +82,7 @@ function MiniLedScreen({ children }: { children: ReactNode }) {
         borderTopColor: "#7b7b7b", borderLeftColor: "#7b7b7b",
         borderRightColor: "#ffffff", borderBottomColor: "#ffffff",
         px: "4px", gap: "2px",
-        width: 52, height: 20,
+        width: 60, height: 22,
       }}
     >
       {children}
@@ -90,13 +90,17 @@ function MiniLedScreen({ children }: { children: ReactNode }) {
   );
 }
 
+// Tamaños pensados para llenar bien el ancho del marco (antes quedaban
+// muy chicos frente a las celdas de la grilla, con huecos grandes entre
+// los tres elementos — reporte real: "queda desproporcionado el tamaño
+// de la grilla con respecto al header").
 function MiniHeader({ pending, lives, exploded }: { pending: number; lives: number; exploded: boolean }) {
   const digits = String(Math.max(0, pending)).padStart(3, "0").split("");
   return (
     <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
       <MiniLedScreen>
         {digits.map((digit, i) => (
-          <Box key={i} sx={{ width: 9, textAlign: "center", fontFamily: "monospace", fontWeight: 800, fontSize: 13, color: "#ff3b3b" }}>
+          <Box key={i} sx={{ width: 11, textAlign: "center", fontFamily: "monospace", fontWeight: 800, fontSize: 14, color: "#ff3b3b" }}>
             {digit}
           </Box>
         ))}
@@ -105,19 +109,19 @@ function MiniHeader({ pending, lives, exploded }: { pending: number; lives: numb
       <Box
         sx={{
           display: "flex", alignItems: "center", justifyContent: "center",
-          width: 22, height: 22, boxSizing: "border-box",
+          width: 26, height: 26, boxSizing: "border-box",
           backgroundColor: HIDDEN_BG,
           borderStyle: "solid", borderWidth: "2px",
           borderTopColor: BEVEL_LIGHT, borderLeftColor: BEVEL_LIGHT,
           borderRightColor: BEVEL_DARK, borderBottomColor: BEVEL_DARK,
         }}
       >
-        <SmileyIcon mood={exploded ? "sad" : "happy"} sx={{ fontSize: 17 }} />
+        <SmileyIcon mood={exploded ? "sad" : "happy"} sx={{ fontSize: 20 }} />
       </Box>
 
       <MiniLedScreen>
         {Array.from({ length: 3 }, (_, i) => (
-          <HeartIcon key={i} filled={i < lives} sx={{ fontSize: 11, color: i < lives ? "#ff3b3b" : "#5a2020" }} />
+          <HeartIcon key={i} filled={i < lives} sx={{ fontSize: 13, color: i < lives ? "#ff3b3b" : "#5a2020" }} />
         ))}
       </MiniLedScreen>
     </Box>
@@ -201,11 +205,14 @@ export default function HomePreviewBoard() {
           borderBottomColor: BEVEL_DARK,
           p: "6px",
           width: "100%",
-          maxWidth: 220,
+          // Bajado de 220 a 190: con el header adentro, 220 hacía que
+          // toda la card de "hoy" se alargara de más en el celular
+          // (reporte real: "alarga la card de juego de la home").
+          maxWidth: 190,
         }}
       >
         <MiniHeader pending={pending} lives={lives} exploded={!!frame.exploded} />
-        <Box sx={{ height: "6px" }} />
+        <Box sx={{ height: "4px" }} />
         <Box
           sx={{
             display: "grid",
