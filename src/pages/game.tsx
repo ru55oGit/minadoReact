@@ -336,7 +336,7 @@ export default function Game() {
           cursor: "pointer",
         }}
       >
-        {ch}
+        {ch || "_"}
       </Box>
     );
   }
@@ -498,6 +498,15 @@ export default function Game() {
                 <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "5px" }}>
                   <Box sx={{ display: "flex", justifyContent: "center", gap: "5px" }}>
                     {answerRow1.map((ch, i) => renderAnswerTile(ch, i))}
+                    {answerRow2.length > 0 && (
+                      // Guioncito de corte por sílaba — mismo criterio
+                      // visual que enroscaloReact (reporte real: "faltó
+                      // el guioncito cuando pones una palabra que no
+                      // entra en 2 renglones").
+                      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: answerTileSize, color: "#333", fontWeight: 800, fontSize: 16, ml: "2px" }}>
+                        -
+                      </Box>
+                    )}
                   </Box>
                   {answerRow2.length > 0 && (
                     <Box sx={{ display: "flex", justifyContent: "center", gap: "5px" }}>
