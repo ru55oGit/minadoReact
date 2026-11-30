@@ -64,7 +64,6 @@ export interface Translation {
   finalWordQuestion: string;
   dailyResultCorrect: string;
   dailyResultWrong: string;
-  wasLabel: (answer: string) => string;
   statsRestartsLabel: string;
   statsLettersLabel: string;
   statsCluesLabel: string;
@@ -144,7 +143,6 @@ const es: Translation = {
   finalWordQuestion: "¿Cuál es la palabra final?",
   dailyResultCorrect: "¡Acertaste la palabra del día!",
   dailyResultWrong: "No acertaste la palabra del día",
-  wasLabel: (answer) => `Era: ${answer}`,
   statsRestartsLabel: "Reinicios",
   statsLettersLabel: "Letras",
   statsCluesLabel: "Pistas",
@@ -222,7 +220,6 @@ const en: Translation = {
   finalWordQuestion: "What's the final word?",
   dailyResultCorrect: "You got today's word!",
   dailyResultWrong: "You didn't get today's word",
-  wasLabel: (answer) => `It was: ${answer}`,
   statsRestartsLabel: "Restarts",
   statsLettersLabel: "Letters",
   statsCluesLabel: "Clues",
@@ -300,7 +297,6 @@ const pt: Translation = {
   finalWordQuestion: "Qual e a palavra final?",
   dailyResultCorrect: "Voce acertou a palavra do dia!",
   dailyResultWrong: "Voce nao acertou a palavra do dia",
-  wasLabel: (answer) => `Era: ${answer}`,
   statsRestartsLabel: "Reinícios",
   statsLettersLabel: "Letras",
   statsCluesLabel: "Pistas",

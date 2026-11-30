@@ -21,18 +21,18 @@ describe("getTodayPuzzle", () => {
     expect(getTodayPuzzle(morning, lang)).toBe(getTodayPuzzle(night, lang));
   });
 
-  it.each(LANGUAGES)("cycles through all 7 puzzles over 7 consecutive days (%s)", (lang) => {
+  it.each(LANGUAGES)("cycles through all 31 puzzles over 31 consecutive days (%s)", (lang) => {
     const seen = new Set<string>();
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 31; i++) {
       const date = new Date(2025, 0, 1 + i);
       seen.add(getTodayPuzzle(date, lang).answer);
     }
-    expect(seen.size).toBe(7);
+    expect(seen.size).toBe(31);
   });
 
   it("repeats the same puzzle after a full cycle", () => {
     const first = getTodayPuzzle(new Date(2025, 0, 1));
-    const afterOneCycle = getTodayPuzzle(new Date(2025, 0, 8));
+    const afterOneCycle = getTodayPuzzle(new Date(2025, 1, 1));
     expect(afterOneCycle).toBe(first);
   });
 
@@ -88,16 +88,21 @@ describe("week days / calendar helpers", () => {
     expect(isDayAvailable("sat", wednesday)).toBe(false);
   });
 
-  it("getPuzzleForDayKey gives every weekday of the SAME week a puzzle, and repeats across weeks", () => {
+  it("getPuzzleForDayKey gives every weekday of the SAME week a distinct puzzle", () => {
     const wednesday = new Date(2025, 2, 12);
     const seen = new Set<string>();
     WEEK_DAY_KEYS.forEach((key) => seen.add(getPuzzleForDayKey(key, wednesday).answer));
     expect(seen.size).toBe(WEEK_DAY_KEYS.length);
+  });
 
-    // El mismo día de la semana, una semana después, vuelve a dar el
-    // mismo puzzle (7 días de diferencia = mismo resto al dividir por 7).
-    const nextWednesday = new Date(2025, 2, 19);
-    expect(getPuzzleForDayKey("wed", wednesday)).toBe(getPuzzleForDayKey("wed", nextWednesday));
+  it("getPuzzleForDayKey is deterministic for the same real calendar date", () => {
+    // Con el set de 31 días (no múltiplo de 7), el mismo día de la
+    // semana una semana después YA NO cae en el mismo puzzle — eso es
+    // justamente el punto de tener más de 7 puzzles. Lo que sí tiene
+    // que valer siempre es que la MISMA fecha calendario da el mismo
+    // resultado sin importar cómo se la pida.
+    const wednesday = new Date(2025, 2, 12);
+    expect(getPuzzleForDayKey("wed", wednesday)).toBe(getPuzzleForDayKey("wed", wednesday));
   });
 
   it("dateKeyForDayKey gives each weekday of the current week its own real calendar date", () => {

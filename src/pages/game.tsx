@@ -189,11 +189,10 @@ export default function Game() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scopeKey]);
 
+  // La carita ya no ofrece el anuncio (pedido real: "sacale el ver
+  // anuncio a la carita") — siempre reinicia directo, como el
+  // buscaminas clásico de toda la vida.
   function handleSmileyClick() {
-    if (board.phase === "lost") {
-      setRewardModalOpen(true);
-      return;
-    }
     resetGame();
   }
 
@@ -203,6 +202,7 @@ export default function Game() {
     // el "premio" es inmediato.
     incrementRestartCount(scopeKey);
     setRewardModalOpen(false);
+    setStage("play");
     resetGame();
   }
 
@@ -250,6 +250,11 @@ export default function Game() {
       setFinalCorrect(correct);
       setKeyboardOpen(false);
       setStage("done");
+      // Pedido real: "sacale el ver anuncio a la carita, y poneselo
+      // cuando arriesgue y se equivoque" — el ofrecimiento de ver un
+      // video para reintentar pasa a dispararse acá, no al tocar la
+      // carita con las vidas ya perdidas.
+      if (!correct) setRewardModalOpen(true);
     },
     [puzzle, scopeKey, board.grid, board.foundLetters, clueRanges],
   );
@@ -535,13 +540,10 @@ export default function Game() {
 
               {/* El emoji y "¡Correcto!" quedaban redundantes con el
                   encabezado de arriba — pedido real: "sacale el emoji y
-                  el correcto". La respuesta correcta sí se sigue
-                  mostrando cuando falló (único lugar donde se revela). */}
-              {!finalCorrect && (
-                <Typography sx={{ textAlign: "center", fontWeight: 800, color: ACCENT }}>
-                  {t.wasLabel(puzzle.answer)}
-                </Typography>
-              )}
+                  el correcto". La respuesta NO se revela cuando falló
+                  (pedido real: "no le muestres la respuesta") — ahora
+                  puede reintentar viendo un video, así que mostrarla
+                  acá sería spoilearle el intento siguiente. */}
 
               {/* Grilla tal como quedó al terminar (pedido real: "mostrar
                   la grilla con el último estado con el que terminó"), no
