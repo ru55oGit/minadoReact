@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -30,7 +30,7 @@ import {
 import { getDayProgress, saveDayProgress, incrementRestartCount, scopeKeyFor, bonusScopeKey, isBonusUnlocked } from "../utils/minadoProgress";
 import { MinadoGrid } from "../game/types";
 import { buildShareText } from "../utils/shareText";
-import { getRecommendedBreakPoint, getSyllableBreakPoint } from "../utils/syllableBreak";
+import { useSyllableWrapBreakpoint } from "../hooks/useSyllableWrapBreakpoint";
 import { BEVEL_LIGHT, BEVEL_DARK, HIDDEN_BG } from "../components/boardTheme";
 
 const ACCENT = "#e74c3c";
@@ -126,27 +126,6 @@ export default function Game() {
   // El teclado virtual se abre/cierra como overlay, igual que en los
   // otros juegos del hub (no vive siempre montado en la pantalla).
   const [keyboardOpen, setKeyboardOpen] = useState(false);
-  // Para el corte por sílaba de la palabra final (ver más abajo): mide el
-  // ancho REAL de la card que contiene las casillas (no el de la ventana
-  // con una constante "resta esto" inventada, como había quedado al
-  // portar el cálculo de enroscaloReact) — acá la card vive anidada
-  // adentro de otra card con su propio padding, así que una constante
-  // fija quedaba corta y una palabra de 10-11 letras se desbordaba del
-  // borde en vez de bajar a una segunda fila (reporte real: "las
-  // palabras largas se ven mal").
-  const finalWordCardRef = useRef<HTMLDivElement | null>(null);
-  const [finalWordCardWidth, setFinalWordCardWidth] = useState(300);
-
-  useEffect(() => {
-    const el = finalWordCardRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width;
-      if (width) setFinalWordCardWidth(width);
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const board = useMinadoBoard(combinedWord, GRID_SIZE + 1);
 
@@ -309,24 +288,21 @@ export default function Game() {
   }
 
   // Corte por sílaba de la palabra final si no entra en una sola fila —
-  // portado tal cual de enroscaloReact/imaginaloReact (mismo "plugin"):
-  // en vez de cortar en cualquier letra, busca el límite de sílaba más
-  // grande que entre en la fila, y recién ahí baja el resto a la
-  // siguiente (nunca parte una sílaba al medio).
+  // portado tal cual de enroscaloReact/imaginaloReact (mismo "plugin"
+  // que también usan las pistas, vía useSyllableWrapBreakpoint): en vez
+  // de cortar en cualquier letra, busca el límite de sílaba más grande
+  // que entre en la fila, y recién ahí baja el resto a la siguiente
+  // (nunca parte una sílaba al medio).
   // Mismo tamaño que las casillas de las pistas (ClueLetterSlots) —
   // pedido real: "achica las letras al mismo tamaño que las pistas".
   const answerTileSize = 28;
   const answerTileGap = 5;
-  const charsPerRow = Math.max(
-    4,
-    Math.floor((finalWordCardWidth + answerTileGap) / (answerTileSize + answerTileGap)),
-  );
   const answerWord = puzzle.answer;
-  const maxChunkLength = Math.max(2, charsPerRow - 1);
-  const answerBreakPoint =
-    answerWord.length > charsPerRow
-      ? (getSyllableBreakPoint(answerWord, maxChunkLength) ?? getRecommendedBreakPoint(answerWord.split(""), maxChunkLength))
-      : null;
+  const { containerRef: finalWordCardRef, breakPoint: answerBreakPoint } = useSyllableWrapBreakpoint(
+    answerWord,
+    answerTileSize,
+    answerTileGap,
+  );
   const answerRow1 = answerBreakPoint !== null ? answerChars.slice(0, answerBreakPoint) : answerChars;
   const answerRow2 = answerBreakPoint !== null ? answerChars.slice(answerBreakPoint) : [];
 
@@ -459,7 +435,7 @@ export default function Game() {
 
               <Typography sx={{ fontWeight: 800, fontSize: 13, color: "#333", textAlign: "left" }}>{t.cluesTitle}</Typography>
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                {puzzle.clueWords.map((_, i) => (
+                {puzzle.clueWords.map((word, i) => (
                   <Box
                     key={i}
                     sx={{
@@ -479,7 +455,7 @@ export default function Game() {
                       gap: 0.75,
                     }}
                   >
-                    <ClueLetterSlots letters={clueOrders[i]} />
+                    <ClueLetterSlots letters={clueOrders[i]} word={word} />
                   </Box>
                 ))}
               </Box>
