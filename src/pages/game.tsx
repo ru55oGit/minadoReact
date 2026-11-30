@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -124,15 +124,26 @@ export default function Game() {
   // El teclado virtual se abre/cierra como overlay, igual que en los
   // otros juegos del hub (no vive siempre montado en la pantalla).
   const [keyboardOpen, setKeyboardOpen] = useState(false);
-  // Para el corte por sílaba de la palabra final (ver más abajo) — mismo
-  // patrón que enroscaloReact: recalcula cuántas casillas entran por fila
-  // según el ancho real de la ventana.
-  const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
+  // Para el corte por sílaba de la palabra final (ver más abajo): mide el
+  // ancho REAL de la card que contiene las casillas (no el de la ventana
+  // con una constante "resta esto" inventada, como había quedado al
+  // portar el cálculo de enroscaloReact) — acá la card vive anidada
+  // adentro de otra card con su propio padding, así que una constante
+  // fija quedaba corta y una palabra de 10-11 letras se desbordaba del
+  // borde en vez de bajar a una segunda fila (reporte real: "las
+  // palabras largas se ven mal").
+  const finalWordCardRef = useRef<HTMLDivElement | null>(null);
+  const [finalWordCardWidth, setFinalWordCardWidth] = useState(300);
 
   useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    const el = finalWordCardRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width) setFinalWordCardWidth(width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const board = useMinadoBoard(combinedWord, GRID_SIZE + 1);
@@ -298,7 +309,11 @@ export default function Game() {
   // Mismo tamaño que las casillas de las pistas (ClueLetterSlots) —
   // pedido real: "achica las letras al mismo tamaño que las pistas".
   const answerTileSize = 28;
-  const charsPerRow = Math.max(6, Math.floor((Math.min(520, windowWidth) - 48 + 1.6) / (answerTileSize + 1.6)));
+  const answerTileGap = 5;
+  const charsPerRow = Math.max(
+    4,
+    Math.floor((finalWordCardWidth + answerTileGap) / (answerTileSize + answerTileGap)),
+  );
   const answerWord = puzzle.answer;
   const maxChunkLength = Math.max(2, charsPerRow - 1);
   const answerBreakPoint =
@@ -463,6 +478,7 @@ export default function Game() {
               </Box>
 
               <Box
+                ref={finalWordCardRef}
                 sx={{
                   backgroundColor: "#fff5f5",
                   border: `1px solid ${ACCENT}`,
