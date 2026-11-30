@@ -139,7 +139,7 @@ export function isDayAvailable(dayKey: DayKey, referenceDate: Date = new Date())
 
 // Fecha real (de ESTA semana) que le corresponde a un día de la semana —
 // p.ej. si hoy es jueves, "lun" cae 3 días atrás y "sat" 2 días adelante.
-function dateForDayKeyThisWeek(dayKey: DayKey, referenceDate: Date = new Date()): Date {
+export function dateForDayKeyThisWeek(dayKey: DayKey, referenceDate: Date = new Date()): Date {
   const targetIndex = WEEK_DAY_KEYS.indexOf(dayKey);
   const diff = targetIndex - referenceDate.getDay();
   return new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate() + diff);

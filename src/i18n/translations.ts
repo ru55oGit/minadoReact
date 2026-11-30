@@ -62,10 +62,11 @@ export interface Translation {
   riskWithWhatYouFound: string;
   cluesTitle: string;
   finalWordQuestion: string;
-  correctLabel: string;
+  dailyResultCorrect: string;
+  dailyResultWrong: string;
   wasLabel: (answer: string) => string;
   statsRestartsLabel: string;
-  statsMinesLabel: string;
+  statsLettersLabel: string;
   statsCluesLabel: string;
   shareButton: string;
   copiedLabel: string;
@@ -141,10 +142,11 @@ const es: Translation = {
   riskWithWhatYouFound: "Arriesgá con lo que encontraste.",
   cluesTitle: "Pistas",
   finalWordQuestion: "¿Cuál es la palabra final?",
-  correctLabel: "¡Correcto!",
+  dailyResultCorrect: "¡Acertaste la palabra del día!",
+  dailyResultWrong: "No acertaste la palabra del día",
   wasLabel: (answer) => `Era: ${answer}`,
   statsRestartsLabel: "Reinicios",
-  statsMinesLabel: "Minas",
+  statsLettersLabel: "Letras",
   statsCluesLabel: "Pistas",
   shareButton: "Compartir resultado",
   copiedLabel: "¡Copiado!",
@@ -218,10 +220,11 @@ const en: Translation = {
   riskWithWhatYouFound: "Take a guess with what you found.",
   cluesTitle: "Clues",
   finalWordQuestion: "What's the final word?",
-  correctLabel: "Correct!",
+  dailyResultCorrect: "You got today's word!",
+  dailyResultWrong: "You didn't get today's word",
   wasLabel: (answer) => `It was: ${answer}`,
   statsRestartsLabel: "Restarts",
-  statsMinesLabel: "Mines",
+  statsLettersLabel: "Letters",
   statsCluesLabel: "Clues",
   shareButton: "Share result",
   copiedLabel: "Copied!",
@@ -295,10 +298,11 @@ const pt: Translation = {
   riskWithWhatYouFound: "Arrisque com o que encontrou.",
   cluesTitle: "Pistas",
   finalWordQuestion: "Qual e a palavra final?",
-  correctLabel: "Correto!",
+  dailyResultCorrect: "Voce acertou a palavra do dia!",
+  dailyResultWrong: "Voce nao acertou a palavra do dia",
   wasLabel: (answer) => `Era: ${answer}`,
   statsRestartsLabel: "Reinícios",
-  statsMinesLabel: "Minas",
+  statsLettersLabel: "Letras",
   statsCluesLabel: "Pistas",
   shareButton: "Compartilhar resultado",
   copiedLabel: "Copiado!",

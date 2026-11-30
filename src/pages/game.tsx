@@ -25,6 +25,7 @@ import {
   isDayAvailable,
   getPuzzleForDayKey,
   dateKeyForDayKey,
+  dateForDayKeyThisWeek,
 } from "../data/dailyPuzzles";
 import { getDayProgress, saveDayProgress, incrementRestartCount, scopeKeyFor, bonusScopeKey, isBonusUnlocked } from "../utils/minadoProgress";
 import { MinadoGrid } from "../game/types";
@@ -52,15 +53,8 @@ function normalize(word: string): string {
 }
 
 // Estadísticas de cómo terminó la partida — pedido real: "estadísticas
-// de las minas y pistas encontradas". "Minas" son bombas pisadas
-// directo (celda "exploded"); una bandera equivocada también resta una
-// vida, pero esa celda queda "revealed" normal, no cuenta acá.
-function countExplodedMines(grid: MinadoGrid): number {
-  let count = 0;
-  grid.forEach((row) => row.forEach((cell) => { if (cell.state === "exploded") count += 1; }));
-  return count;
-}
-
+// de las minas y pistas encontradas" (después cambiado a letras en vez
+// de minas: "en vez de minas, pone x/n Letras").
 function countCompletedClues(
   foundLetters: { sourceIndex: number }[],
   clueRanges: { start: number; length: number }[],
@@ -96,7 +90,15 @@ export default function Game() {
   );
   const combinedWord = useMemo(() => puzzle.clueWords.join(""), [puzzle]);
   const clueRanges = useMemo(() => buildClueRanges(puzzle.clueWords), [puzzle]);
-  const gameNumber = useMemo(() => getGameNumber(), []);
+  // Fecha REAL del día jugado, no la de hoy — al revisar un día anterior
+  // de la semana ("Ver resultado") el número de juego y la fecha tienen
+  // que ser los de ESE día, no los del día en que lo estás mirando.
+  const puzzleDate = useMemo(() => (isBonus ? new Date() : dateForDayKeyThisWeek(dayKey)), [isBonus, dayKey]);
+  const gameNumber = useMemo(() => getGameNumber(puzzleDate), [puzzleDate]);
+  const puzzleDateLabel = useMemo(
+    () => new Intl.DateTimeFormat(currentLanguage, { weekday: "long", day: "numeric", month: "long" }).format(puzzleDate),
+    [currentLanguage, puzzleDate],
+  );
   // Clave de guardado por día calendario real (no por día de la semana) y
   // por idioma: cada ocurrencia de "lunes" en semanas distintas, o en un
   // idioma distinto, es su propio día.
@@ -110,7 +112,7 @@ export default function Game() {
   // Mostrados en la pantalla de resultado — pedido real: "un contador
   // por día de cuántas veces reinició el buscavidas... y estadísticas de
   // las minas y pistas encontradas".
-  const [doneStats, setDoneStats] = useState({ restartCount: 0, minesExploded: 0, cluesFound: 0 });
+  const [doneStats, setDoneStats] = useState({ restartCount: 0, lettersFound: 0, cluesFound: 0 });
   // Grilla a mostrar en la pantalla de resultado — por default la del
   // tablero en vivo, pero al volver a ver un día YA jugado (desde la
   // Home, "Ver resultado") se pisa con el snapshot guardado (ver abajo),
@@ -174,7 +176,7 @@ export default function Game() {
     const progress = getDayProgress(scopeKey);
     if (progress.status === "completed") {
       setFinalCorrect(progress.correct);
-      setDoneStats({ restartCount: progress.restartCount, minesExploded: progress.minesExploded, cluesFound: progress.cluesFound });
+      setDoneStats({ restartCount: progress.restartCount, lettersFound: progress.lettersFound, cluesFound: progress.cluesFound });
       setFinalGrid(progress.finalGrid);
       setStage("done");
       return;
@@ -241,9 +243,9 @@ export default function Game() {
       if (chars.length !== puzzle.answer.length) return;
       if (chars.some((ch) => ch.length === 0)) return;
       const correct = normalize(chars.join("")) === normalize(puzzle.answer);
-      const stats = { minesExploded: countExplodedMines(board.grid), cluesFound: countCompletedClues(board.foundLetters, clueRanges), finalGrid: board.grid };
+      const stats = { lettersFound: board.foundLetters.length, cluesFound: countCompletedClues(board.foundLetters, clueRanges), finalGrid: board.grid };
       saveDayProgress(scopeKey, correct, stats);
-      setDoneStats({ restartCount: getDayProgress(scopeKey).restartCount, minesExploded: stats.minesExploded, cluesFound: stats.cluesFound });
+      setDoneStats({ restartCount: getDayProgress(scopeKey).restartCount, lettersFound: stats.lettersFound, cluesFound: stats.cluesFound });
       setFinalGrid(board.grid);
       setFinalCorrect(correct);
       setKeyboardOpen(false);
@@ -520,10 +522,26 @@ export default function Game() {
 
           {stage === "done" && (
             <>
-              <Typography sx={{ fontSize: 40, textAlign: "center" }}>{finalCorrect ? "🎉" : "😕"}</Typography>
-              <Typography sx={{ textAlign: "center", fontWeight: 800, color: finalCorrect ? "#2ecc71" : ACCENT }}>
-                {finalCorrect ? t.correctLabel : t.wasLabel(puzzle.answer)}
+              {/* Encabezado con el resultado del día + datos del juego
+                  (fecha y número, "Minado #123") — pedido real: "arriba
+                  ponele acertaste la palabra del día, y ponele datos del
+                  día y el número de juego". */}
+              <Typography sx={{ fontSize: 20, fontWeight: 800, textAlign: "center", color: finalCorrect ? "#2ecc71" : ACCENT }}>
+                {finalCorrect ? t.dailyResultCorrect : t.dailyResultWrong}
               </Typography>
+              <Typography sx={{ fontSize: 13, color: "#999", textAlign: "center", textTransform: "capitalize" }}>
+                {isBonus ? puzzleDateLabel : `${puzzleDateLabel} · Minado #${gameNumber}`}
+              </Typography>
+
+              {/* El emoji y "¡Correcto!" quedaban redundantes con el
+                  encabezado de arriba — pedido real: "sacale el emoji y
+                  el correcto". La respuesta correcta sí se sigue
+                  mostrando cuando falló (único lugar donde se revela). */}
+              {!finalCorrect && (
+                <Typography sx={{ textAlign: "center", fontWeight: 800, color: ACCENT }}>
+                  {t.wasLabel(puzzle.answer)}
+                </Typography>
+              )}
 
               {/* Grilla tal como quedó al terminar (pedido real: "mostrar
                   la grilla con el último estado con el que terminó"), no
@@ -550,7 +568,7 @@ export default function Game() {
               <Box sx={{ display: "flex", justifyContent: "center", gap: 1, width: "100%" }}>
                 {[
                   { label: t.statsRestartsLabel, value: String(doneStats.restartCount) },
-                  { label: t.statsMinesLabel, value: String(doneStats.minesExploded) },
+                  { label: t.statsLettersLabel, value: `${doneStats.lettersFound}/${combinedWord.length}` },
                   { label: t.statsCluesLabel, value: `${doneStats.cluesFound}/${puzzle.clueWords.length}` },
                 ].map((stat, i) => (
                   <Box

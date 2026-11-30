@@ -160,13 +160,22 @@ export default function Home() {
                   <Typography sx={{ fontSize: 16, fontWeight: 800, color: "#262a33", alignSelf: "flex-start" }}>
                     {tile.label}
                   </Typography>
-                  {tile.available && (
-                    <SmileyIcon
-                      mood={tile.progress.status === "completed" ? "happy" : "sad"}
-                      sx={{ fontSize: 30 }}
-                    />
-                  )}
-                  <Typography sx={{ fontSize: 12, color: "#7a7a7a", textAlign: "center", fontWeight: 700, mb: 1 }}>
+                  {/* Siempre reserva el mismo alto para el ícono (esté o
+                      no), y el texto de estado reserva 2 líneas fijas —
+                      sin esto, una card bloqueada (sin ícono, texto más
+                      largo "Se desbloquea el...") terminaba con una
+                      altura total distinta a una ya jugada, rompiendo el
+                      "cuadrado" parejo de toda la grilla (reporte real:
+                      "tienen distinto alto"). */}
+                  <Box sx={{ height: 30, display: "flex", alignItems: "center" }}>
+                    {tile.available && (
+                      <SmileyIcon
+                        mood={tile.progress.status === "completed" ? "happy" : "sad"}
+                        sx={{ fontSize: 30 }}
+                      />
+                    )}
+                  </Box>
+                  <Typography sx={{ fontSize: 12, color: "#7a7a7a", textAlign: "center", fontWeight: 700, mb: 1, minHeight: "2.4em", display: "flex", alignItems: "center" }}>
                     {label}
                   </Typography>
                   <Button
@@ -210,13 +219,15 @@ export default function Home() {
               <Typography sx={{ fontSize: 16, fontWeight: 800, color: "#262a33", alignSelf: "flex-start" }}>
                 {t.bonusLabel}
               </Typography>
-              {bonusUnlocked && (
-                <SmileyIcon
-                  mood={bonusProgress.status === "completed" ? "happy" : "sad"}
-                  sx={{ fontSize: 30 }}
-                />
-              )}
-              <Typography sx={{ fontSize: 12, color: "#7a7a7a", textAlign: "center", fontWeight: 700, mb: 1 }}>
+              <Box sx={{ height: 30, display: "flex", alignItems: "center" }}>
+                {bonusUnlocked && (
+                  <SmileyIcon
+                    mood={bonusProgress.status === "completed" ? "happy" : "sad"}
+                    sx={{ fontSize: 30 }}
+                  />
+                )}
+              </Box>
+              <Typography sx={{ fontSize: 12, color: "#7a7a7a", textAlign: "center", fontWeight: 700, mb: 1, minHeight: "2.4em", display: "flex", alignItems: "center" }}>
                 {bonusUnlocked
                   ? bonusProgress.status === "completed"
                     ? (bonusProgress.correct ? t.statusSolved : t.statusNotSolved)
