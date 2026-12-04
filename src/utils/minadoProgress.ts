@@ -26,12 +26,19 @@ export interface DayProgress {
   // el día en que se jugó. `null` en los registros guardados antes de
   // que existiera este campo.
   finalGrid: MinadoGrid | null;
+  // La palabra que efectivamente tipeó el jugador — para mostrarla en
+  // cards (mismo look que el juego) en la pantalla de resultado, incluso
+  // al volver a ver un día ya jugado en otra visita (pedido real: "entre
+  // el buscaminas y las cards de estadísticas, pone la palabra adivinada
+  // con cards como si fuera el juego"). "" en los registros guardados
+  // antes de que existiera este campo.
+  guessedWord: string;
 }
 
 const STORAGE_KEY = "minado_progress_v1";
 const NOT_STARTED: DayProgress = {
   status: "not_started", correct: false, updatedAt: "",
-  restartCount: 0, lettersFound: 0, cluesFound: 0, finalGrid: null,
+  restartCount: 0, lettersFound: 0, cluesFound: 0, finalGrid: null, guessedWord: "",
 };
 
 interface ProgressStore {
@@ -68,6 +75,7 @@ export interface FinishedGameStats {
   lettersFound: number;
   cluesFound: number;
   finalGrid: MinadoGrid;
+  guessedWord: string;
 }
 
 export function saveDayProgress(scopeKey: string, correct: boolean, stats: FinishedGameStats): void {
@@ -81,6 +89,7 @@ export function saveDayProgress(scopeKey: string, correct: boolean, stats: Finis
     lettersFound: stats.lettersFound,
     cluesFound: stats.cluesFound,
     finalGrid: stats.finalGrid,
+    guessedWord: stats.guessedWord,
   };
   saveStore(store);
 }

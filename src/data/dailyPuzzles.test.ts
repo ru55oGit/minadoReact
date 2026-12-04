@@ -21,18 +21,18 @@ describe("getTodayPuzzle", () => {
     expect(getTodayPuzzle(morning, lang)).toBe(getTodayPuzzle(night, lang));
   });
 
-  it.each(LANGUAGES)("cycles through all 31 puzzles over 31 consecutive days (%s)", (lang) => {
+  it.each(LANGUAGES)("cycles through all 124 puzzles over 124 consecutive days (%s)", (lang) => {
     const seen = new Set<string>();
-    for (let i = 0; i < 31; i++) {
+    for (let i = 0; i < 124; i++) {
       const date = new Date(2025, 0, 1 + i);
       seen.add(getTodayPuzzle(date, lang).answer);
     }
-    expect(seen.size).toBe(31);
+    expect(seen.size).toBe(124);
   });
 
   it("repeats the same puzzle after a full cycle", () => {
     const first = getTodayPuzzle(new Date(2025, 0, 1));
-    const afterOneCycle = getTodayPuzzle(new Date(2025, 1, 1));
+    const afterOneCycle = getTodayPuzzle(new Date(2025, 0, 1 + 124));
     expect(afterOneCycle).toBe(first);
   });
 

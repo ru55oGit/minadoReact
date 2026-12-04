@@ -73,8 +73,7 @@ export interface Translation {
   bonusInviteButton: string;
   backHome: string;
   howToPlayBodyGame: string;
-  rewardModalText: string;
-  rewardModalButton: string;
+  watchVideoRetryButton: string;
 
   // Accesibilidad
   ariaBack: string;
@@ -152,8 +151,7 @@ const es: Translation = {
   bonusInviteButton: "Jugar un Minado bonus",
   backHome: "Volver al inicio",
   howToPlayBodyGame: "Tocá una celda simple para revelarla: siempre es segura y te muestra un número (cuántas letras hay en sus vecinas) — si da 0, destapa en bloque sus vecinas. El riesgo está en las celdas de letra: tocarla directo sin marcarla antes es una bomba, y marcarla con bandera cuando en realidad era simple también cuesta una vida — tenés 3 en total. Si acertás la bandera en una celda de letra, la reclamás sin costo: en computadora, click derecho; en el celular, activá el modo Bandera arriba del tablero. Cada letra que reclamás baja directo al lugar que le corresponde en la tarjeta de su pista. Usá las 4 pistas para adivinar la palabra final, abajo de todo.",
-  rewardModalText: "Para jugar de vuelta tenés que ver un anuncio.",
-  rewardModalButton: "Ver anuncio",
+  watchVideoRetryButton: "Ver video para jugar de vuelta",
 
   ariaBack: "Volver",
   ariaMenu: "Menú",
@@ -229,8 +227,7 @@ const en: Translation = {
   bonusInviteButton: "Play a bonus Minado",
   backHome: "Back home",
   howToPlayBodyGame: "Tap a plain cell to reveal it: it's always safe and shows a number (how many letters are among its neighbors) — if it's 0, it clears a whole block of neighbors. The risk is in letter cells: tap one directly without flagging it first and it's a bomb, and flagging a cell that turns out to be plain also costs a life — you've got 3 total. Get the flag right on a letter cell and you claim it for free: right click on desktop, or turn on Flag mode on mobile. Every letter you claim drops straight into the slot it belongs to on its clue card. Use the 4 clues to guess the final word, at the bottom.",
-  rewardModalText: "Watch an ad to play again.",
-  rewardModalButton: "Watch ad",
+  watchVideoRetryButton: "Watch a video to play again",
 
   ariaBack: "Back",
   ariaMenu: "Menu",
@@ -306,8 +303,7 @@ const pt: Translation = {
   bonusInviteButton: "Jogar um Minado bonus",
   backHome: "Voltar ao inicio",
   howToPlayBodyGame: "Toque em uma celula simples para revela-la: e sempre segura e mostra um numero (quantas letras ha entre suas vizinhas) — se der 0, destampa em bloco as vizinhas. O risco esta nas celulas de letra: tocar direto sem marcar antes e uma bomba, e marcar com bandeira uma celula que era simples tambem custa uma vida — voce tem 3 no total. Se acertar a bandeira em uma celula de letra, voce reivindica sem custo: no computador, clique direito; no celular, ative o modo Bandeira acima do tabuleiro. Cada letra que voce reivindica cai direto no lugar que pertence no cartao da sua pista. Use as 4 pistas para adivinhar a palavra final, no final de tudo.",
-  rewardModalText: "Para jogar de novo, voce precisa ver um anuncio.",
-  rewardModalButton: "Ver anuncio",
+  watchVideoRetryButton: "Ver video para jogar de novo",
 
   ariaBack: "Voltar",
   ariaMenu: "Menu",

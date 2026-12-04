@@ -170,7 +170,13 @@ export default function Home() {
                   <Box sx={{ height: 30, display: "flex", alignItems: "center" }}>
                     {tile.available && (
                       <SmileyIcon
-                        mood={tile.progress.status === "completed" ? "happy" : "sad"}
+                        mood={
+                          tile.progress.status !== "completed"
+                            ? "sad"
+                            : tile.progress.correct
+                              ? "happy"
+                              : "neutral"
+                        }
                         sx={{ fontSize: 30 }}
                       />
                     )}
@@ -222,7 +228,13 @@ export default function Home() {
               <Box sx={{ height: 30, display: "flex", alignItems: "center" }}>
                 {bonusUnlocked && (
                   <SmileyIcon
-                    mood={bonusProgress.status === "completed" ? "happy" : "sad"}
+                    mood={
+                      bonusProgress.status !== "completed"
+                        ? "sad"
+                        : bonusProgress.correct
+                          ? "happy"
+                          : "neutral"
+                    }
                     sx={{ fontSize: 30 }}
                   />
                 )}

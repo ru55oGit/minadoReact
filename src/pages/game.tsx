@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
 import Layout from "../components/Layout";
 import Board from "../components/Board";
 import MinesweeperHeader from "../components/MinesweeperHeader";
@@ -112,7 +111,7 @@ export default function Game() {
   // Mostrados en la pantalla de resultado — pedido real: "un contador
   // por día de cuántas veces reinició el buscavidas... y estadísticas de
   // las minas y pistas encontradas".
-  const [doneStats, setDoneStats] = useState({ restartCount: 0, lettersFound: 0, cluesFound: 0 });
+  const [doneStats, setDoneStats] = useState({ restartCount: 0, lettersFound: 0, cluesFound: 0, guessedWord: "" });
   // Grilla a mostrar en la pantalla de resultado — por default la del
   // tablero en vivo, pero al volver a ver un día YA jugado (desde la
   // Home, "Ver resultado") se pisa con el snapshot guardado (ver abajo),
@@ -128,11 +127,6 @@ export default function Game() {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   const board = useMinadoBoard(combinedWord, GRID_SIZE + 1);
-
-  // Popup de "jugar de nuevo" — perder (las 3 vidas, ver useMinadoBoard)
-  // pide ver un anuncio antes de reiniciar (patrón de recompensa ya
-  // usado en el resto del hub).
-  const [rewardModalOpen, setRewardModalOpen] = useState(false);
 
   function resetGame() {
     board.reset();
@@ -155,7 +149,7 @@ export default function Game() {
     const progress = getDayProgress(scopeKey);
     if (progress.status === "completed") {
       setFinalCorrect(progress.correct);
-      setDoneStats({ restartCount: progress.restartCount, lettersFound: progress.lettersFound, cluesFound: progress.cluesFound });
+      setDoneStats({ restartCount: progress.restartCount, lettersFound: progress.lettersFound, cluesFound: progress.cluesFound, guessedWord: progress.guessedWord });
       setFinalGrid(progress.finalGrid);
       setStage("done");
       return;
@@ -170,8 +164,12 @@ export default function Game() {
 
   // La carita ya no ofrece el anuncio (pedido real: "sacale el ver
   // anuncio a la carita") — siempre reinicia directo, como el
-  // buscaminas clásico de toda la vida.
+  // buscaminas clásico de toda la vida. El contador de "reinicios" de
+  // la pantalla de estadísticas cuenta ESTA acción (pedido real: "para
+  // mí un reinicio es cuando toca la carita del buscaminas para jugar
+  // de vuelta"), no el botón de ver video de esa pantalla.
   function handleSmileyClick() {
+    incrementRestartCount(scopeKey);
     resetGame();
   }
 
@@ -179,8 +177,6 @@ export default function Game() {
     // TODO: enganchar acá el SDK de ads real (useRewardedAd, como en el
     // resto del hub) cuando Minado se sume al sistema de ads — por ahora
     // el "premio" es inmediato.
-    incrementRestartCount(scopeKey);
-    setRewardModalOpen(false);
     setStage("play");
     resetGame();
   }
@@ -222,18 +218,18 @@ export default function Game() {
       if (chars.length !== puzzle.answer.length) return;
       if (chars.some((ch) => ch.length === 0)) return;
       const correct = normalize(chars.join("")) === normalize(puzzle.answer);
-      const stats = { lettersFound: board.foundLetters.length, cluesFound: countCompletedClues(board.foundLetters, clueRanges), finalGrid: board.grid };
+      const stats = {
+        lettersFound: board.foundLetters.length,
+        cluesFound: countCompletedClues(board.foundLetters, clueRanges),
+        finalGrid: board.grid,
+        guessedWord: chars.join(""),
+      };
       saveDayProgress(scopeKey, correct, stats);
-      setDoneStats({ restartCount: getDayProgress(scopeKey).restartCount, lettersFound: stats.lettersFound, cluesFound: stats.cluesFound });
+      setDoneStats({ restartCount: getDayProgress(scopeKey).restartCount, lettersFound: stats.lettersFound, cluesFound: stats.cluesFound, guessedWord: stats.guessedWord });
       setFinalGrid(board.grid);
       setFinalCorrect(correct);
       setKeyboardOpen(false);
       setStage("done");
-      // Pedido real: "sacale el ver anuncio a la carita, y poneselo
-      // cuando arriesgue y se equivoque" — el ofrecimiento de ver un
-      // video para reintentar pasa a dispararse acá, no al tocar la
-      // carita con las vidas ya perdidas.
-      if (!correct) setRewardModalOpen(true);
     },
     [puzzle, scopeKey, board.grid, board.foundLetters, clueRanges],
   );
@@ -305,6 +301,59 @@ export default function Game() {
   );
   const answerRow1 = answerBreakPoint !== null ? answerChars.slice(0, answerBreakPoint) : answerChars;
   const answerRow2 = answerBreakPoint !== null ? answerChars.slice(answerBreakPoint) : [];
+
+  // Palabra adivinada en la pantalla de resultado (pedido real: "entre el
+  // buscaminas y las cards de estadísticas, pone la palabra adivinada con
+  // cards como si fuera el juego") — ref/hook PROPIOS, no compartidos con
+  // el de arriba: la card de "play" y la de "done" nunca están montadas
+  // juntas, pero si reusaran el mismo ref el ResizeObserver quedaría
+  // mirando al nodo viejo (desmontado) al cambiar de stage, sin
+  // re-engancharse al nuevo.
+  const doneWordChars =
+    doneStats.guessedWord.length === puzzle.answer.length
+      ? doneStats.guessedWord.split("")
+      : Array.from({ length: puzzle.answer.length }, () => "");
+  const { containerRef: doneWordCardRef, breakPoint: doneWordBreakPoint } = useSyllableWrapBreakpoint(
+    puzzle.answer,
+    answerTileSize,
+    answerTileGap,
+  );
+  const doneWordRow1 = doneWordBreakPoint !== null ? doneWordChars.slice(0, doneWordBreakPoint) : doneWordChars;
+  const doneWordRow2 = doneWordBreakPoint !== null ? doneWordChars.slice(doneWordBreakPoint) : [];
+
+  // Verde si acertó, rojo si no — pedido real: "pero con el resultado"
+  // (las cards de la palabra adivinada tienen que reflejar si acertó o
+  // no, no quedar siempre en rojo fijo).
+  const doneResultColor = finalCorrect ? "#2ecc71" : ACCENT;
+  const doneResultBg = finalCorrect ? "#eafaf1" : "#fff5f5";
+
+  function renderDoneTile(ch: string, key: number) {
+    return (
+      <Box
+        key={key}
+        sx={{
+          width: answerTileSize, height: answerTileSize, borderRadius: "6px",
+          border: `2px solid ${doneResultColor}`, backgroundColor: "#fff",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontWeight: 800, fontSize: 14, color: "#333",
+        }}
+      >
+        {ch || "_"}
+      </Box>
+    );
+  }
+
+  // El teclado virtual es un overlay FIJO abajo de todo (no empuja el
+  // contenido) — sin esto, al abrirlo la card de la palabra final queda
+  // tapada atrás suyo en vez de quedar visible arriba (reporte real:
+  // "cuando abrís el teclado, queda tapada la palabra a adivinar").
+  useEffect(() => {
+    if (!keyboardOpen) return;
+    const id = setTimeout(() => {
+      finalWordCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+    return () => clearTimeout(id);
+  }, [keyboardOpen, finalWordCardRef]);
 
   function renderAnswerTile(ch: string, key: number) {
     return (
@@ -540,6 +589,38 @@ export default function Game() {
                 <Board grid={finalGrid ?? board.grid} interactive={false} flagMode={false} onReveal={() => {}} onFlag={() => {}} />
               </Box>
 
+              {/* Palabra adivinada, con el mismo look de cards que
+                  durante el juego — pedido real: "entre el buscaminas y
+                  las cards de estadísticas, pone la palabra adivinada
+                  con cards como si fuera el juego". */}
+              <Box
+                ref={doneWordCardRef}
+                sx={{
+                  backgroundColor: doneResultBg,
+                  border: `1px solid ${doneResultColor}`,
+                  borderRadius: 2,
+                  p: 1.5,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "5px",
+                }}
+              >
+                <Box sx={{ display: "flex", justifyContent: "center", gap: "5px" }}>
+                  {doneWordRow1.map((ch, i) => renderDoneTile(ch, i))}
+                  {doneWordRow2.length > 0 && (
+                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: answerTileSize, color: "#333", fontWeight: 800, fontSize: 16, ml: "2px" }}>
+                      -
+                    </Box>
+                  )}
+                </Box>
+                {doneWordRow2.length > 0 && (
+                  <Box sx={{ display: "flex", justifyContent: "center", gap: "5px" }}>
+                    {doneWordRow2.map((ch, i) => renderDoneTile(ch, doneWordRow1.length + i))}
+                  </Box>
+                )}
+              </Box>
+
               {/* Estadísticas de la partida (pedido real: "un contador
                   por día de cuántas veces reinició el buscavidas... y
                   estadísticas de las minas y pistas encontradas"). */}
@@ -569,9 +650,21 @@ export default function Game() {
                 ))}
               </Box>
 
-              <Button onClick={handleCopyShare} variant="contained" sx={{ backgroundColor: "#333", fontWeight: 800, borderRadius: 999, py: 1.2 }}>
-                {copied ? t.copiedLabel : t.shareButton}
-              </Button>
+              {/* Si falló, el botón de compartir se reemplaza por el de
+                  reintentar viendo un video — pedido real: "si erró
+                  cambia el botón de compartir por ver video para jugar
+                  de vuelta y elimina el popup" (el popup se abría solo
+                  una vez; si lo cerrabas sin querer no había forma de
+                  volver a verlo). */}
+              {finalCorrect ? (
+                <Button onClick={handleCopyShare} variant="contained" sx={{ backgroundColor: "#333", fontWeight: 800, borderRadius: 999, py: 1.2 }}>
+                  {copied ? t.copiedLabel : t.shareButton}
+                </Button>
+              ) : (
+                <Button onClick={handleWatchRewarded} variant="contained" sx={{ backgroundColor: ACCENT, fontWeight: 800, borderRadius: 999, py: 1.2, "&:hover": { backgroundColor: "#c0392b" } }}>
+                  {t.watchVideoRetryButton}
+                </Button>
+              )}
 
               {/* Aviso hacia el set bonus — solo si no estás ya jugando
                   uno, y solo si ya está desbloqueado (jugaste todos los
@@ -620,22 +713,6 @@ export default function Game() {
       {stage === "play" && (
         <VirtualKeyboard onKeyPress={handleKeyInput} open={keyboardOpen} onClose={() => setKeyboardOpen(false)} />
       )}
-
-      <Dialog open={rewardModalOpen} onClose={() => setRewardModalOpen(false)}>
-        <Box sx={{ p: 3, display: "flex", flexDirection: "column", alignItems: "center", gap: 2, maxWidth: 320 }}>
-          <MineIcon sx={{ fontSize: 32 }} />
-          <Typography sx={{ fontWeight: 800, textAlign: "center", color: "#333" }}>
-            {t.rewardModalText}
-          </Typography>
-          <Button
-            onClick={handleWatchRewarded}
-            variant="contained"
-            sx={{ backgroundColor: ACCENT, fontWeight: 800, borderRadius: 999, px: 3, py: 1.2, "&:hover": { backgroundColor: "#c0392b" } }}
-          >
-            {t.rewardModalButton}
-          </Button>
-        </Box>
-      </Dialog>
     </Layout>
   );
 }
