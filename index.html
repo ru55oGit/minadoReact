@@ -1,16 +1,54 @@
 <!doctype html>
 <html lang="es">
   <head>
+    <!-- Google tag (gtm.js) - Google Tag Manager -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M2WKN6SK"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Minado — prototipo</title>
+    <title>Minados — Buscaminas de palabras diario en español, inglés y portugués</title>
+    <meta name="description" content="Minados es un buscaminas distinto: en vez de minas, se esconden letras. Encontrá las 4 pistas y adiviná la palabra final del día. Jugá gratis en español, inglés o portugués." />
+    <meta name="keywords" content="buscaminas, minesweeper, juego de palabras, adivinanzas, juego diario, wordle, español, inglés, portugués" />
+    <meta property="og:title" content="Minados — Buscaminas de palabras diario" />
+    <meta property="og:description" content="Un buscaminas distinto: en vez de minas, se esconden letras. Encontrá las 4 pistas y adiviná la palabra final del día." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://minados.com" />
+    <meta property="og:locale" content="es_AR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Minados — Buscaminas de palabras diario" />
+    <meta name="twitter:description" content="Un buscaminas distinto: en vez de minas, se esconden letras. Encontrá las 4 pistas y adiviná la palabra final del día." />
+    <link rel="canonical" href="https://minados.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Lobster:wght@400&family=Nunito:wght@400;700;800&display=swap"
       rel="stylesheet"
     />
+    <!-- Google tag (gtag.js) — PLACEHOLDER: reemplazar G-XXXXXXXXXX por el
+         Measurement ID real apenas se cree la propiedad GA4 de minados.com
+         (mismo criterio que el resto del hub: se arranca con un ID de
+         relleno y se lo reemplaza a mano después del alta). -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <noscript>
+        <h1>Minados — Buscaminas de palabras diario</h1>
+        <p>Minados es un buscaminas distinto: en vez de minas, lo que se esconde en la grilla son letras, las de 4 palabras-pista mezcladas en un solo tablero.</p>
+        <p>Encontrá las letras de cada pista revelando celdas simples o marcándolas con bandera, y usalas para adivinar la palabra final del día.</p>
+        <p>Un Minados nuevo cada día, con un set bonus para cuando ya jugaste toda la semana. Disponible en español, inglés y portugués.</p>
+      </noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

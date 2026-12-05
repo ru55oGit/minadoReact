@@ -98,6 +98,17 @@ export function useMinadoBoard(word: string, size: number = GRID_SIZE) {
     if (remainingLives <= 0) setPhase("lost");
   }
 
+  // Pedido real: "ponele un botón Ver anuncio para llenar los corazones
+  // y dales la oportunidad de renovar las vidas y continuar buscando las
+  // letras SIN REINICIAR" — a diferencia de reset (que vacía grid/
+  // foundLetters), esto solo repone las vidas y vuelve a "playing": la
+  // grilla ya revelada y las letras ya encontradas quedan intactas.
+  function refillLives() {
+    livesRef.current = MAX_LIVES;
+    setLives(MAX_LIVES);
+    setPhase("playing");
+  }
+
   const revealCell = useCallback(
     ({ r, c }: GridPos) => {
       if (phase !== "playing") return;
@@ -148,5 +159,5 @@ export function useMinadoBoard(word: string, size: number = GRID_SIZE) {
     [phase, word],
   );
 
-  return { grid, foundLetters, phase, lives, revealCell, flagCell, reset: resetBoard };
+  return { grid, foundLetters, phase, lives, revealCell, flagCell, reset: resetBoard, refillLives };
 }

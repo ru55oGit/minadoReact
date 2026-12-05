@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
+import OndemandVideoRoundedIcon from "@mui/icons-material/OndemandVideoRounded";
 import Layout from "../components/Layout";
 import Board from "../components/Board";
 import MinesweeperHeader from "../components/MinesweeperHeader";
@@ -30,6 +31,9 @@ import { getDayProgress, saveDayProgress, incrementRestartCount, scopeKeyFor, bo
 import { MinadoGrid } from "../game/types";
 import { buildShareText } from "../utils/shareText";
 import { useSyllableWrapBreakpoint } from "../hooks/useSyllableWrapBreakpoint";
+import { useRewardedAd } from "../ads/useRewardedAd";
+import RewardedAdModal from "../ads/RewardedAdModal";
+import { track } from "../lib/analytics";
 import { BEVEL_LIGHT, BEVEL_DARK, HIDDEN_BG } from "../components/boardTheme";
 
 const ACCENT = "#e74c3c";
@@ -128,6 +132,19 @@ export default function Game() {
 
   const board = useMinadoBoard(combinedWord, GRID_SIZE + 1);
 
+  // "game_start" se dispara una sola vez por intento (no en cada toque) —
+  // recién en el primer revelar/marcar real, no solo al cargar la
+  // pantalla, igual que enroscaloReact (track en handleResume, no al
+  // montar). Se vuelve a armar tanto al cambiar de día (scopeKey) como al
+  // reiniciar el tablero (resetGame), así cada intento nuevo cuenta el suyo.
+  const hasTrackedStartRef = useRef(false);
+
+  function trackGameStart() {
+    if (hasTrackedStartRef.current) return;
+    hasTrackedStartRef.current = true;
+    track("game_start", { mode: isBonus ? "bonus" : dayKey });
+  }
+
   function resetGame() {
     board.reset();
     setClueOrders(emptyClueOrders());
@@ -137,6 +154,7 @@ export default function Game() {
     // auto seleccione Revelar" — arranca en modo seguro, no en el modo
     // de la última partida.
     setFlagMode(false);
+    hasTrackedStartRef.current = false;
   }
 
   // Si el día activo cambia (otro día de la semana, bonus, otro idioma,
@@ -159,6 +177,7 @@ export default function Game() {
     setKeyboardOpen(false);
     setFinalCorrect(null);
     setStage("play");
+    hasTrackedStartRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scopeKey]);
 
@@ -173,13 +192,31 @@ export default function Game() {
     resetGame();
   }
 
-  function handleWatchRewarded() {
-    // TODO: enganchar acá el SDK de ads real (useRewardedAd, como en el
-    // resto del hub) cuando Minado se sume al sistema de ads — por ahora
-    // el "premio" es inmediato.
+  // Reinicia el día entero desde la pantalla de resultado (tras adivinar
+  // mal la palabra final) — recompensa real vía el SDK de ads del hub
+  // (useRewardedAd/RewardedAdModal, mismo contrato que el resto de los
+  // juegos): grantRetryDay se dispara recién al confirmar que vio el
+  // anuncio completo, no al tocar el botón.
+  const grantRetryDay = useCallback(() => {
     setStage("play");
     resetGame();
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [puzzle]);
+  const retryDayAd = useRewardedAd("minados-rewarded-retry-day", "minados", currentLanguage, grantRetryDay, "retry_day");
+
+  // Distinto de retryDayAd: este solo repone las 3 vidas y deja la
+  // grilla/letras encontradas TAL COMO ESTABAN (pedido real: "continuar
+  // buscando las letras sin reiniciar").
+  const grantRefillLives = useCallback(() => {
+    board.refillLives();
+    // Pedido real: "cuando ve el video cerrá el teclado" — se había
+    // abierto solo al quedarse sin vidas (para invitar a arriesgar con
+    // la palabra final); una vez que vuelve a jugar la grilla, ya no
+    // tiene sentido dejarlo abierto tapando la pantalla.
+    setKeyboardOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board]);
+  const refillLivesAd = useRewardedAd("minados-rewarded-refill-lives", "minados", currentLanguage, grantRefillLives);
 
   // Letras encontradas de cada pista, cada una YA en la posición que le
   // corresponde dentro de la palabra (no en orden de descubrimiento) —
@@ -230,8 +267,13 @@ export default function Game() {
       setFinalCorrect(correct);
       setKeyboardOpen(false);
       setStage("done");
+      track(correct ? "level_complete" : "game_over", {
+        mode: isBonus ? "bonus" : dayKey,
+        letters_found: stats.lettersFound,
+        clues_found: stats.cluesFound,
+      });
     },
-    [puzzle, scopeKey, board.grid, board.foundLetters, clueRanges],
+    [puzzle, scopeKey, board.grid, board.foundLetters, clueRanges, isBonus, dayKey],
   );
 
   // La Ñ solo tiene sentido en español — en/pt (en esta versión, sin
@@ -281,6 +323,7 @@ export default function Game() {
     navigator.clipboard?.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+    track("share", { method: "clipboard", mode: isBonus ? "bonus" : dayKey });
   }
 
   // Corte por sílaba de la palabra final si no entra en una sola fila —
@@ -354,6 +397,15 @@ export default function Game() {
     }, 50);
     return () => clearTimeout(id);
   }, [keyboardOpen, finalWordCardRef]);
+
+  // Al perder las 3 vidas, ya no se puede seguir tocando la grilla —
+  // abre el teclado solo (dispara el scroll de arriba) para invitar a
+  // arriesgar con lo que ya encontró mientras decide si ve el anuncio
+  // (pedido real: "al mismo tiempo cuando pierde levanta el teclado, y
+  // hace scroll a la palabra a adivinar").
+  useEffect(() => {
+    if (board.phase === "lost") setKeyboardOpen(true);
+  }, [board.phase]);
 
   function renderAnswerTile(ch: string, key: number) {
     return (
@@ -460,8 +512,8 @@ export default function Game() {
                   grid={board.grid}
                   interactive={board.phase === "playing"}
                   flagMode={flagMode}
-                  onReveal={(r, c) => board.revealCell({ r, c })}
-                  onFlag={(r, c) => board.flagCell({ r, c })}
+                  onReveal={(r, c) => { trackGameStart(); board.revealCell({ r, c }); }}
+                  onFlag={(r, c) => { trackGameStart(); board.flagCell({ r, c }); }}
                 />
               </Box>
 
@@ -471,14 +523,29 @@ export default function Game() {
                 </Typography>
               )}
               {board.phase === "lost" && (
-                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 0.75, color: ACCENT, fontWeight: 800 }}>
-                  <MineIcon sx={{ fontSize: 24 }} />
-                  <Typography sx={{ color: "inherit", fontWeight: "inherit", textAlign: "center" }}>
-                    {t.outOfLives}
-                    <br />
-                    {t.riskWithWhatYouFound}
-                  </Typography>
-                  <MineIcon sx={{ fontSize: 24 }} />
+                <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 0.75, color: ACCENT, fontWeight: 800 }}>
+                    <MineIcon sx={{ fontSize: 24 }} />
+                    <Typography sx={{ color: "inherit", fontWeight: "inherit", textAlign: "center" }}>
+                      {t.outOfLives}
+                    </Typography>
+                    <MineIcon sx={{ fontSize: 24 }} />
+                  </Box>
+                  {/* Pedido real: "ponele un botón Ver anuncio para
+                      llenar los corazones y dales la oportunidad de
+                      renovar las vidas y continuar buscando las letras
+                      sin reiniciar" — reemplaza al viejo texto "Arriesgá
+                      con lo que encontraste" (única salida antes de
+                      esto era probar suerte con la palabra final). */}
+                  <Button
+                    onClick={refillLivesAd.requestAd}
+                    disabled={!refillLivesAd.canShowAd}
+                    variant="contained"
+                    startIcon={<OndemandVideoRoundedIcon />}
+                    sx={{ backgroundColor: ACCENT, fontWeight: 800, borderRadius: 999, px: 3, py: 1, "&:hover": { backgroundColor: "#c0392b" } }}
+                  >
+                    {refillLivesAd.loadingAd ? "..." : t.refillLivesButton}
+                  </Button>
                 </Box>
               )}
 
@@ -553,14 +620,14 @@ export default function Game() {
           {stage === "done" && (
             <>
               {/* Encabezado con el resultado del día + datos del juego
-                  (fecha y número, "Minado #123") — pedido real: "arriba
+                  (fecha y número, "Minados #123") — pedido real: "arriba
                   ponele acertaste la palabra del día, y ponele datos del
                   día y el número de juego". */}
               <Typography sx={{ fontSize: 20, fontWeight: 800, textAlign: "center", color: finalCorrect ? "#2ecc71" : ACCENT }}>
                 {finalCorrect ? t.dailyResultCorrect : t.dailyResultWrong}
               </Typography>
               <Typography sx={{ fontSize: 13, color: "#999", textAlign: "center", textTransform: "capitalize" }}>
-                {isBonus ? puzzleDateLabel : `${puzzleDateLabel} · Minado #${gameNumber}`}
+                {isBonus ? puzzleDateLabel : `${puzzleDateLabel} · Minados #${gameNumber}`}
               </Typography>
 
               {/* El emoji y "¡Correcto!" quedaban redundantes con el
@@ -661,8 +728,14 @@ export default function Game() {
                   {copied ? t.copiedLabel : t.shareButton}
                 </Button>
               ) : (
-                <Button onClick={handleWatchRewarded} variant="contained" sx={{ backgroundColor: ACCENT, fontWeight: 800, borderRadius: 999, py: 1.2, "&:hover": { backgroundColor: "#c0392b" } }}>
-                  {t.watchVideoRetryButton}
+                <Button
+                  onClick={retryDayAd.requestAd}
+                  disabled={!retryDayAd.canShowAd}
+                  variant="contained"
+                  startIcon={<OndemandVideoRoundedIcon />}
+                  sx={{ backgroundColor: ACCENT, fontWeight: 800, borderRadius: 999, py: 1.2, "&:hover": { backgroundColor: "#c0392b" } }}
+                >
+                  {retryDayAd.loadingAd ? "..." : t.watchVideoRetryButton}
                 </Button>
               )}
 
@@ -713,6 +786,34 @@ export default function Game() {
       {stage === "play" && (
         <VirtualKeyboard onKeyPress={handleKeyInput} open={keyboardOpen} onClose={() => setKeyboardOpen(false)} />
       )}
+
+      <RewardedAdModal
+        locale={currentLanguage}
+        open={refillLivesAd.showingAd}
+        adCreative={refillLivesAd.adCreative}
+        canConfirmReward={refillLivesAd.canConfirmReward}
+        secondsUntilCanConfirm={refillLivesAd.secondsUntilCanConfirm}
+        onConfirm={refillLivesAd.handleAdWatched}
+        onSkip={refillLivesAd.handleAdSkipped}
+        onImageClick={refillLivesAd.handleImageClick}
+        confirmLabel={t.rewardedAdConfirmButton}
+        skipLabel={t.rewardedAdSkipButton}
+        waitLabel={t.rewardedAdWaitLabel}
+      />
+
+      <RewardedAdModal
+        locale={currentLanguage}
+        open={retryDayAd.showingAd}
+        adCreative={retryDayAd.adCreative}
+        canConfirmReward={retryDayAd.canConfirmReward}
+        secondsUntilCanConfirm={retryDayAd.secondsUntilCanConfirm}
+        onConfirm={retryDayAd.handleAdWatched}
+        onSkip={retryDayAd.handleAdSkipped}
+        onImageClick={retryDayAd.handleImageClick}
+        confirmLabel={t.rewardedAdConfirmButton}
+        skipLabel={t.rewardedAdSkipButton}
+        waitLabel={t.rewardedAdWaitLabel}
+      />
     </Layout>
   );
 }

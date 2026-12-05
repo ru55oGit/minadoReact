@@ -473,7 +473,7 @@ export function getTodayPuzzle(referenceDate: Date = new Date(), language: Suppo
   return list[cyclicIndex(daysSinceAnchor(referenceDate), list.length)];
 }
 
-// Número de puzzle estilo Wordle ("Minado #N") para el texto de
+// Número de puzzle estilo Wordle ("Minados #N") para el texto de
 // compartir — mismo criterio que getGameNumber de enroscaloReact. No
 // depende del idioma (cuenta días, no puzzles).
 export function getGameNumber(referenceDate: Date = new Date()): number {

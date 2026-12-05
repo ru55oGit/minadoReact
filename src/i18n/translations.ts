@@ -59,7 +59,7 @@ export interface Translation {
   flagLabel: string;
   allLettersFound: string;
   outOfLives: string;
-  riskWithWhatYouFound: string;
+  refillLivesButton: string;
   cluesTitle: string;
   finalWordQuestion: string;
   dailyResultCorrect: string;
@@ -74,6 +74,9 @@ export interface Translation {
   backHome: string;
   howToPlayBodyGame: string;
   watchVideoRetryButton: string;
+  rewardedAdConfirmButton: string;
+  rewardedAdSkipButton: string;
+  rewardedAdWaitLabel: (seconds: number) => string;
 
   // Accesibilidad
   ariaBack: string;
@@ -90,7 +93,7 @@ export interface Translation {
 }
 
 const es: Translation = {
-  pageTitle: "Minado",
+  pageTitle: "Minados",
   pageDescription: "Un buscaminas distinto: en vez de minas, se esconden letras. Encontrá las 4 pistas y adiviná la palabra final del día.",
 
   tagline: "buscá · encontrá · resolvé",
@@ -99,7 +102,7 @@ const es: Translation = {
   greetingNight: "Buenas noches 🌙",
   readyToPlay: "¿Listo para jugar?",
   playButton: "JUGAR",
-  todayLabel: "EL MINADO DE HOY",
+  todayLabel: "EL MINADOS DE HOY",
   todaySubtitle: "4 pistas · 1 palabra final",
   previewWord1: "ENCUENTRA",
   previewWord2: "LETRAS",
@@ -120,8 +123,8 @@ const es: Translation = {
   bonusAvailable: "¡Disponible!",
   bonusLockedMessage: "Completá todos los días de la semana",
 
-  whatIsTitle: "¿Qué es Minado?",
-  whatIsBody: "Minado es un buscaminas distinto: en vez de minas, lo que se esconde en la grilla son letras — las de 4 palabras-pista mezcladas en un solo tablero. Encontrá las letras de cada pista para descubrirlas, y usalas para adivinar la palabra final del día.",
+  whatIsTitle: "¿Qué es Minados?",
+  whatIsBody: "Minados es un buscaminas distinto: en vez de minas, lo que se esconde en la grilla son letras — las de 4 palabras-pista mezcladas en un solo tablero. Encontrá las letras de cada pista para descubrirlas, y usalas para adivinar la palabra final del día.",
   howToPlayTitle: "¿Cómo jugar?",
   howToPlayBodyHome: "Un buscaminas común, con el riesgo real de siempre: tocá una celda para revelarla. Si es simple, te muestra un número con la cantidad de letras escondidas entre sus vecinas — revelar una celda simple nunca cuesta nada. El riesgo está en las celdas de letra: tocarla directo sin marcarla antes es una bomba, y marcarla con bandera cuando en realidad era simple también cuesta una vida (tenés 3 en total). Si acertás la bandera en una celda de letra, la reclamás sin costo (click derecho en computadora, o el modo Bandera en el celular) y la letra baja directo al lugar que le corresponde en la tarjeta de su pista. Usá esas 4 pistas para adivinar la palabra final, siempre en la misma pantalla.",
   faqTitle: "Preguntas frecuentes",
@@ -130,14 +133,14 @@ const es: Translation = {
   faqAllLettersQuestion: "¿Tengo que encontrar todas las letras antes de adivinar?",
   faqAllLettersAnswer: "No, podés intentarlo en cualquier momento con las letras que ya tengas — a veces alcanza con dos o tres para darte cuenta de cuál es la palabra.",
   faqFreeQuestion: "¿Es gratis?",
-  faqFreeAnswer: "Sí, jugar a Minado es completamente gratis.",
+  faqFreeAnswer: "Sí, jugar a Minados es completamente gratis.",
 
   riskHint: "Revelar una letra directo, o marcar con bandera una que no lo era, cuesta una vida. Encontrá las 4 pistas antes de perder las 3.",
   revealLabel: "Revelar",
   flagLabel: "Bandera",
   allLettersFound: "¡Encontraste todas las letras!",
   outOfLives: "¡Te quedaste sin vidas!",
-  riskWithWhatYouFound: "Arriesgá con lo que encontraste.",
+  refillLivesButton: "Rellenar vidas",
   cluesTitle: "Pistas",
   finalWordQuestion: "¿Cuál es la palabra final?",
   dailyResultCorrect: "¡Acertaste la palabra del día!",
@@ -148,10 +151,13 @@ const es: Translation = {
   shareButton: "Compartir resultado",
   copiedLabel: "¡Copiado!",
   bonusInviteTitle: "¿Te copaste? Hay más pistas esperando.",
-  bonusInviteButton: "Jugar un Minado bonus",
+  bonusInviteButton: "Jugar un Minados bonus",
   backHome: "Volver al inicio",
   howToPlayBodyGame: "Tocá una celda simple para revelarla: siempre es segura y te muestra un número (cuántas letras hay en sus vecinas) — si da 0, destapa en bloque sus vecinas. El riesgo está en las celdas de letra: tocarla directo sin marcarla antes es una bomba, y marcarla con bandera cuando en realidad era simple también cuesta una vida — tenés 3 en total. Si acertás la bandera en una celda de letra, la reclamás sin costo: en computadora, click derecho; en el celular, activá el modo Bandera arriba del tablero. Cada letra que reclamás baja directo al lugar que le corresponde en la tarjeta de su pista. Usá las 4 pistas para adivinar la palabra final, abajo de todo.",
   watchVideoRetryButton: "Ver video para jugar de vuelta",
+  rewardedAdConfirmButton: "Reclamar recompensa",
+  rewardedAdSkipButton: "Cerrar",
+  rewardedAdWaitLabel: (seconds) => `Esperá ${seconds}s...`,
 
   ariaBack: "Volver",
   ariaMenu: "Menú",
@@ -166,7 +172,7 @@ const es: Translation = {
 };
 
 const en: Translation = {
-  pageTitle: "Minado",
+  pageTitle: "Minados",
   pageDescription: "A different kind of minesweeper: instead of mines, letters are hidden. Find all 4 clues and guess today's final word.",
 
   tagline: "search · find · solve",
@@ -175,7 +181,7 @@ const en: Translation = {
   greetingNight: "Good evening 🌙",
   readyToPlay: "Ready to play?",
   playButton: "PLAY",
-  todayLabel: "TODAY'S MINADO",
+  todayLabel: "TODAY'S MINADOS",
   todaySubtitle: "4 clues · 1 final word",
   previewWord1: "FIND",
   previewWord2: "LETTERS",
@@ -196,8 +202,8 @@ const en: Translation = {
   bonusAvailable: "Available!",
   bonusLockedMessage: "Finish every day of the week",
 
-  whatIsTitle: "What is Minado?",
-  whatIsBody: "Minado is a different kind of minesweeper: instead of mines, what's hidden in the grid are letters — from 4 clue-words mixed into a single board. Find the letters of each clue to uncover it, and use them to guess today's final word.",
+  whatIsTitle: "What is Minados?",
+  whatIsBody: "Minados is a different kind of minesweeper: instead of mines, what's hidden in the grid are letters — from 4 clue-words mixed into a single board. Find the letters of each clue to uncover it, and use them to guess today's final word.",
   howToPlayTitle: "How to play",
   howToPlayBodyHome: "A regular minesweeper, with the real risk of always: tap a cell to reveal it. If it's plain, it shows you a number with how many letters are hidden among its neighbors — revealing a plain cell never costs anything. The risk is in letter cells: tap one directly without flagging it first and it's a bomb, and flagging a cell that turns out to be plain also costs a life (you've got 3 total). Get the flag right on a letter cell and you claim it for free (right click on desktop, or the Flag mode on mobile), and the letter drops straight into the slot it belongs to on its clue card. Use those 4 clues to guess the final word, always on the same screen.",
   faqTitle: "FAQ",
@@ -206,14 +212,14 @@ const en: Translation = {
   faqAllLettersQuestion: "Do I need to find every letter before guessing?",
   faqAllLettersAnswer: "No, you can try at any time with whatever letters you already have — sometimes two or three are enough to figure out the word.",
   faqFreeQuestion: "Is it free?",
-  faqFreeAnswer: "Yes, playing Minado is completely free.",
+  faqFreeAnswer: "Yes, playing Minados is completely free.",
 
   riskHint: "Revealing a letter directly, or flagging one that wasn't there, costs a life. Find all 4 clues before you lose all 3.",
   revealLabel: "Reveal",
   flagLabel: "Flag",
   allLettersFound: "You found every letter!",
   outOfLives: "You're out of lives!",
-  riskWithWhatYouFound: "Take a guess with what you found.",
+  refillLivesButton: "Refill lives",
   cluesTitle: "Clues",
   finalWordQuestion: "What's the final word?",
   dailyResultCorrect: "You got today's word!",
@@ -224,10 +230,13 @@ const en: Translation = {
   shareButton: "Share result",
   copiedLabel: "Copied!",
   bonusInviteTitle: "Into it? There's more clues waiting.",
-  bonusInviteButton: "Play a bonus Minado",
+  bonusInviteButton: "Play a bonus Minados",
   backHome: "Back home",
   howToPlayBodyGame: "Tap a plain cell to reveal it: it's always safe and shows a number (how many letters are among its neighbors) — if it's 0, it clears a whole block of neighbors. The risk is in letter cells: tap one directly without flagging it first and it's a bomb, and flagging a cell that turns out to be plain also costs a life — you've got 3 total. Get the flag right on a letter cell and you claim it for free: right click on desktop, or turn on Flag mode on mobile. Every letter you claim drops straight into the slot it belongs to on its clue card. Use the 4 clues to guess the final word, at the bottom.",
   watchVideoRetryButton: "Watch a video to play again",
+  rewardedAdConfirmButton: "Claim reward",
+  rewardedAdSkipButton: "Close",
+  rewardedAdWaitLabel: (seconds) => `Wait ${seconds}s...`,
 
   ariaBack: "Back",
   ariaMenu: "Menu",
@@ -242,7 +251,7 @@ const en: Translation = {
 };
 
 const pt: Translation = {
-  pageTitle: "Minado",
+  pageTitle: "Minados",
   pageDescription: "Um campo minado diferente: em vez de minas, se escondem letras. Encontre as 4 pistas e adivinhe a palavra final do dia.",
 
   tagline: "busque · encontre · resolva",
@@ -251,7 +260,7 @@ const pt: Translation = {
   greetingNight: "Boa noite 🌙",
   readyToPlay: "Pronto para jogar?",
   playButton: "JOGAR",
-  todayLabel: "O MINADO DE HOJE",
+  todayLabel: "O MINADOS DE HOJE",
   todaySubtitle: "4 pistas · 1 palavra final",
   previewWord1: "ENCONTRE",
   previewWord2: "LETRAS",
@@ -272,8 +281,8 @@ const pt: Translation = {
   bonusAvailable: "Disponivel!",
   bonusLockedMessage: "Complete todos os dias da semana",
 
-  whatIsTitle: "O que e o Minado?",
-  whatIsBody: "Minado e um campo minado diferente: em vez de minas, o que se esconde na grade sao letras — de 4 palavras-pista misturadas em um unico tabuleiro. Encontre as letras de cada pista para descobri-la, e use-as para adivinhar a palavra final do dia.",
+  whatIsTitle: "O que e o Minados?",
+  whatIsBody: "Minados e um campo minado diferente: em vez de minas, o que se esconde na grade sao letras — de 4 palavras-pista misturadas em um unico tabuleiro. Encontre as letras de cada pista para descobri-la, e use-as para adivinhar a palavra final do dia.",
   howToPlayTitle: "Como jogar",
   howToPlayBodyHome: "Um campo minado comum, com o risco real de sempre: toque em uma celula para revela-la. Se for simples, mostra um numero com a quantidade de letras escondidas entre as vizinhas — revelar uma celula simples nunca custa nada. O risco esta nas celulas de letra: tocar direto sem marca-la antes e uma bomba, e marcar com bandeira uma celula que era simples tambem custa uma vida (voce tem 3 no total). Se acertar a bandeira em uma celula de letra, voce reivindica sem custo (clique direito no computador, ou o modo Bandeira no celular), e a letra cai direto no lugar que pertence no cartao da sua pista. Use essas 4 pistas para adivinhar a palavra final, sempre na mesma tela.",
   faqTitle: "Perguntas frequentes",
@@ -282,14 +291,14 @@ const pt: Translation = {
   faqAllLettersQuestion: "Preciso encontrar todas as letras antes de adivinhar?",
   faqAllLettersAnswer: "Nao, voce pode tentar a qualquer momento com as letras que ja tiver — as vezes duas ou tres ja bastam para perceber qual e a palavra.",
   faqFreeQuestion: "E gratis?",
-  faqFreeAnswer: "Sim, jogar Minado e totalmente gratis.",
+  faqFreeAnswer: "Sim, jogar Minados e totalmente gratis.",
 
   riskHint: "Revelar uma letra direto, ou marcar com bandeira uma que nao era, custa uma vida. Encontre as 4 pistas antes de perder as 3.",
   revealLabel: "Revelar",
   flagLabel: "Bandeira",
   allLettersFound: "Voce encontrou todas as letras!",
   outOfLives: "Voce ficou sem vidas!",
-  riskWithWhatYouFound: "Arrisque com o que encontrou.",
+  refillLivesButton: "Encher vidas",
   cluesTitle: "Pistas",
   finalWordQuestion: "Qual e a palavra final?",
   dailyResultCorrect: "Voce acertou a palavra do dia!",
@@ -300,10 +309,13 @@ const pt: Translation = {
   shareButton: "Compartilhar resultado",
   copiedLabel: "Copiado!",
   bonusInviteTitle: "Curtiu? Tem mais pistas esperando.",
-  bonusInviteButton: "Jogar um Minado bonus",
+  bonusInviteButton: "Jogar um Minados bonus",
   backHome: "Voltar ao inicio",
   howToPlayBodyGame: "Toque em uma celula simples para revela-la: e sempre segura e mostra um numero (quantas letras ha entre suas vizinhas) — se der 0, destampa em bloco as vizinhas. O risco esta nas celulas de letra: tocar direto sem marcar antes e uma bomba, e marcar com bandeira uma celula que era simples tambem custa uma vida — voce tem 3 no total. Se acertar a bandeira em uma celula de letra, voce reivindica sem custo: no computador, clique direito; no celular, ative o modo Bandeira acima do tabuleiro. Cada letra que voce reivindica cai direto no lugar que pertence no cartao da sua pista. Use as 4 pistas para adivinhar a palavra final, no final de tudo.",
   watchVideoRetryButton: "Ver video para jogar de novo",
+  rewardedAdConfirmButton: "Resgatar recompensa",
+  rewardedAdSkipButton: "Fechar",
+  rewardedAdWaitLabel: (seconds) => `Espere ${seconds}s...`,
 
   ariaBack: "Voltar",
   ariaMenu: "Menu",

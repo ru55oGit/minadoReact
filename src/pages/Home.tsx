@@ -79,7 +79,7 @@ export default function Home() {
             variant="h2"
             sx={{ color: "#fff", fontWeight: 700, letterSpacing: "1px", fontFamily: "Lobster, cursive", textAlign: "center", width: "100%" }}
           >
-            Minado
+            Minados
           </Typography>
           <Typography
             variant="h6"

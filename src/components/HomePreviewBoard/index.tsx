@@ -7,16 +7,22 @@ import HeartIcon from "../icons/HeartIcon";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { BEVEL_LIGHT, BEVEL_DARK, HIDDEN_BG, REVEALED_BG, FOUND_BG, EXPLODED_BG, NUMBER_COLORS } from "../boardTheme";
 
-// Vidriera animada de la Home: un tablero 5x5 chico con el MISMO look
-// final del juego real (bisel clásico rojo/blanco, íconos propios) que
-// se "juega solo" en loop — revela números y banderas de a poco, y a
-// medida que avanza va completando dos palabras-pista de ejemplo abajo
-// (pedido real: "reemplazalo esa grilla vieja por una final... hace una
+// Vidriera animada de la Home: un tablero chico con el MISMO look final
+// del juego real (bisel clásico rojo/blanco, íconos propios) que se
+// "juega solo" en loop — revela números y banderas de a poco, y a medida
+// que avanza va completando dos palabras-pista de ejemplo abajo (pedido
+// real: "reemplazalo esa grilla vieja por una final... hace una
 // animación que juego al buscaminas, y revele las 3 letras que faltan en
 // las cards"). Las dos palabras salen de la traducción (t.previewWord1/2)
 // — NO quedan fijas en español (reporte real: "internacionaliza el
 // cambiar palabras").
-const GRID = 5;
+// 6x6 en vez de 5x5 — pedido real: "agregá una fila y una columna a la
+// grilla para que se achiquen, están muy grandes" (el ancho del marco es
+// fijo, así que más celdas = cada una más chica). Las posiciones de
+// FRAMES (números/banderas/explosión) quedan igual, sin reacomodar: caen
+// todas en el cuadrante superior izquierdo de las 6x6, la fila y columna
+// nuevas quedan ocultas sin usar.
+const GRID = 6;
 
 // 3 pasos de revelado en total (2 blancos de la card 1 + 1 de la card 2)
 // — el orden intercala las dos cards para que se vea que "van avanzando

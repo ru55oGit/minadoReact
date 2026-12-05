@@ -1,4 +1,4 @@
-// Cada tablero de Minado esconde UNA palabra-pista: sus letras quedan
+// Cada tablero de Minados esconde UNA palabra-pista: sus letras quedan
 // dispersas al azar por TODA la grilla (no en una fila), igual que las
 // minas de un buscaminas real. El resto son celdas "simples".
 //

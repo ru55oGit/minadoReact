@@ -167,7 +167,7 @@ const Layout: React.FC<LayoutProps> = ({ children, showFooter = true, headerRigh
             }}
             onClick={() => navigate("/")}
           >
-            Minado
+            Minados
           </Box>
 
           {headerRightText && (
@@ -201,7 +201,7 @@ const Layout: React.FC<LayoutProps> = ({ children, showFooter = true, headerRigh
 
       {showFooter && (
         <Box component="footer" sx={{ py: 2, textAlign: "center", fontSize: 16, position: "relative", zIndex: 1 }}>
-          © {new Date().getFullYear()} Minado ·{" "}
+          © {new Date().getFullYear()} Minados ·{" "}
           <a href="/privacidad" style={{ color: "inherit", textDecoration: "underline" }}>
             {t.menuPrivacy}
           </a>
@@ -216,7 +216,7 @@ const Layout: React.FC<LayoutProps> = ({ children, showFooter = true, headerRigh
       >
         <Box sx={{ pt: 4, pb: 2 }}>
           <Box sx={{ textAlign: "center", fontFamily: "Lobster, cursive", fontSize: 32, color: "#fff", mb: 3, px: 2 }}>
-            Minado
+            Minados
           </Box>
           <List>
             <ListItem disablePadding>

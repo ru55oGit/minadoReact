@@ -16,7 +16,7 @@ export function gridToShareLines(grid: MinadoGrid): string[] {
 }
 
 export function buildShareText(grids: MinadoGrid[], solvedFinal: boolean, gameNumber?: number): string {
-  const label = gameNumber ? `Minado #${gameNumber}` : "Minado";
+  const label = gameNumber ? `Minados #${gameNumber}` : "Minados";
   const header = `${label}${solvedFinal ? " ✅" : " ❌"}`;
   const boards = grids.map((grid) => gridToShareLines(grid).join("\n")).join("\n\n");
   return `${header}\n\n${boards}`;
