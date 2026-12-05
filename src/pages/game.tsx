@@ -30,10 +30,12 @@ import {
 import { getDayProgress, saveDayProgress, incrementRestartCount, scopeKeyFor, bonusScopeKey, isBonusUnlocked } from "../utils/minadoProgress";
 import { MinadoGrid } from "../game/types";
 import { buildShareText } from "../utils/shareText";
+import { buildMinadosResultPngFile } from "../utils/shareImage";
 import { useSyllableWrapBreakpoint } from "../hooks/useSyllableWrapBreakpoint";
 import { useRewardedAd } from "../ads/useRewardedAd";
 import RewardedAdModal from "../ads/RewardedAdModal";
 import { track } from "../lib/analytics";
+import { playToggleModeSound } from "../utils/sound";
 import { BEVEL_LIGHT, BEVEL_DARK, HIDDEN_BG } from "../components/boardTheme";
 
 const ACCENT = "#e74c3c";
@@ -122,10 +124,21 @@ export default function Game() {
   // porque el tablero en vivo arranca vacío de nuevo en esa visita.
   const [finalGrid, setFinalGrid] = useState<MinadoGrid | null>(null);
   const [copied, setCopied] = useState(false);
+  const [sharingResult, setSharingResult] = useState(false);
   // En mobile no hay botón derecho — este toggle decide si un toque
   // revela o marca con bandera. En desktop el click derecho marca
   // siempre, sin importar este modo (ver Board).
   const [flagMode, setFlagMode] = useState(false);
+
+  // Pedido real: "cuando cambiamos de botón entre revelar y bandera
+  // ponele un sonido" — solo si el modo REALMENTE cambia (no en cada
+  // click, para no repetir el sonido si tocás el lado ya activo).
+  function handleFlagModeChange(next: boolean) {
+    if (flagMode === next) return;
+    setFlagMode(next);
+    playToggleModeSound();
+  }
+
   // El teclado virtual se abre/cierra como overlay, igual que en los
   // otros juegos del hub (no vive siempre montado en la pantalla).
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -318,12 +331,64 @@ export default function Game() {
 
   usePhysicalKeyboard({ onKeyPress: handleKeyInput, enabled: stage === "play" });
 
-  function handleCopyShare() {
-    const text = buildShareText([board.grid], finalCorrect === true, isBonus ? undefined : gameNumber);
-    navigator.clipboard?.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
-    track("share", { method: "clipboard", mode: isBonus ? "bonus" : dayKey });
+  // Pedido real: "el share no hace nada, [...] genera una imagen y
+  // compartí todo este bloque" — redibuja el resultado completo (grilla +
+  // estadísticas) en un canvas, mismo criterio que el resto del hub
+  // (shareImage.ts de encastraloReact/viborealoReact: no clona el DOM
+  // real, lo vuelve a dibujar desde los mismos datos). La palabra NUNCA
+  // se dibuja: en su lugar siempre va "www.minados.com" (pedido real:
+  // "reemplaza la palabra encontrada para no spoilearla").
+  const canShareResult = typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+  async function handleShareResult() {
+    if (sharingResult) return;
+    setSharingResult(true);
+    track("share", { method: canShareResult ? "web_share" : "clipboard", mode: isBonus ? "bonus" : dayKey });
+
+    const gridToShare = finalGrid ?? board.grid;
+    const shareUrl = "https://www.minados.com";
+
+    if (!canShareResult) {
+      // Desktop sin Web Share API: mismo fallback de siempre (copiar
+      // texto), no deja al usuario sin nada para compartir.
+      const text = buildShareText([gridToShare], finalCorrect === true, isBonus ? undefined : gameNumber);
+      navigator.clipboard?.writeText(`${text}\n${shareUrl}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+      setSharingResult(false);
+      return;
+    }
+
+    try {
+      const imageFile = await buildMinadosResultPngFile(
+        gridToShare,
+        finalCorrect === true,
+        {
+          resultLine: finalCorrect ? t.dailyResultCorrect : t.dailyResultWrong,
+          dateLine: isBonus ? puzzleDateLabel : `${puzzleDateLabel} · Minados #${gameNumber}`,
+          restartsLabel: t.statsRestartsLabel,
+          lettersLabel: t.statsLettersLabel,
+          cluesLabel: t.statsCluesLabel,
+        },
+        {
+          restartCount: doneStats.restartCount,
+          lettersFound: doneStats.lettersFound,
+          lettersTotal: combinedWord.length,
+          cluesFound: doneStats.cluesFound,
+          cluesTotal: puzzle.clueWords.length,
+        },
+        "minados-resultado.png",
+      );
+      const shareData: ShareData = { title: "Minados", text: shareUrl };
+      if (imageFile && (!navigator.canShare || navigator.canShare({ files: [imageFile] }))) {
+        shareData.files = [imageFile];
+      }
+      await navigator.share(shareData);
+    } catch {
+      // Canceló el panel de compartir sin elegir nada — no hay nada que hacer.
+    } finally {
+      setSharingResult(false);
+    }
   }
 
   // Corte por sílaba de la palabra final si no entra en una sola fila —
@@ -398,13 +463,15 @@ export default function Game() {
     return () => clearTimeout(id);
   }, [keyboardOpen, finalWordCardRef]);
 
-  // Al perder las 3 vidas, ya no se puede seguir tocando la grilla —
-  // abre el teclado solo (dispara el scroll de arriba) para invitar a
-  // arriesgar con lo que ya encontró mientras decide si ve el anuncio
-  // (pedido real: "al mismo tiempo cuando pierde levanta el teclado, y
-  // hace scroll a la palabra a adivinar").
+  // Al perder las 3 vidas, o al encontrar todas las letras (banderas),
+  // ya no queda nada más que hacer en la grilla — abre el teclado solo
+  // (dispara el scroll de arriba) para invitar a adivinar la palabra
+  // final directo (pedido real: "al mismo tiempo cuando pierde levanta
+  // el teclado, y hace scroll a la palabra a adivinar" + "cuando
+  // encontrás todas las banderas, tb abrí el teclado y scrollea a la
+  // palabra").
   useEffect(() => {
-    if (board.phase === "lost") setKeyboardOpen(true);
+    if (board.phase === "lost" || board.phase === "solved") setKeyboardOpen(true);
   }, [board.phase]);
 
   function renderAnswerTile(ch: string, key: number) {
@@ -454,7 +521,7 @@ export default function Game() {
                   <Box
                     component="button"
                     type="button"
-                    onClick={() => setFlagMode(false)}
+                    onClick={() => handleFlagModeChange(false)}
                     sx={{
                       display: "flex", alignItems: "center", gap: 0.75,
                       border: "none", outline: "none", appearance: "none", cursor: "pointer",
@@ -469,7 +536,7 @@ export default function Game() {
                   <Box
                     component="button"
                     type="button"
-                    onClick={() => setFlagMode(true)}
+                    onClick={() => handleFlagModeChange(true)}
                     sx={{
                       display: "flex", alignItems: "center", gap: 0.75,
                       border: "none", outline: "none", appearance: "none", cursor: "pointer",
@@ -724,7 +791,12 @@ export default function Game() {
                   una vez; si lo cerrabas sin querer no había forma de
                   volver a verlo). */}
               {finalCorrect ? (
-                <Button onClick={handleCopyShare} variant="contained" sx={{ backgroundColor: "#333", fontWeight: 800, borderRadius: 999, py: 1.2 }}>
+                <Button
+                  onClick={handleShareResult}
+                  disabled={sharingResult}
+                  variant="contained"
+                  sx={{ backgroundColor: "#333", fontWeight: 800, borderRadius: 999, py: 1.2, opacity: sharingResult ? 0.6 : 1 }}
+                >
                   {copied ? t.copiedLabel : t.shareButton}
                 </Button>
               ) : (

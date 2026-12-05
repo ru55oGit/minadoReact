@@ -50,6 +50,29 @@ export function playFlagSound(): void {
   );
 }
 
+// Cambiar entre Revelar/Bandera (el selector de modo en mobile): un
+// "click" de switch mecánico, no un tono musical como flag/reveal —
+// barrido ascendente y MUY corto (0.04s) para que se note como un
+// cambio de estado instantáneo, no como una recompensa.
+export function playToggleModeSound(): void {
+  try {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = "square";
+    osc.frequency.setValueAtTime(350, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(500, ctx.currentTime + 0.04);
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.04);
+  } catch {
+    // Web Audio no disponible (navegador viejo, modo restringido, etc.)
+  }
+}
+
 // Perder una vida (pisar una bomba directo, o marcar con bandera una
 // celda que era simple): mismo barrido descendente de "error" que el
 // resto del hub — un glissando real (exponentialRampToValueAtTime), no
