@@ -90,6 +90,9 @@ export interface Translation {
   menuPlay: string;
   menuPrivacy: string;
   languageLabel: string;
+
+  // Política de privacidad
+  privacySections: { heading: string; body: string }[];
 }
 
 const es: Translation = {
@@ -169,6 +172,16 @@ const es: Translation = {
   menuPlay: "Jugar",
   menuPrivacy: "Política de Privacidad",
   languageLabel: "Idioma",
+
+  privacySections: [
+    { heading: "1. Información que recopilamos", body: "Minados no requiere registro ni cuenta. Tu progreso (si acertaste o no la palabra de cada día, cuántas letras y pistas encontraste, cuántas veces reiniciaste) se guarda localmente en tu dispositivo (localStorage) y nunca se envía a ningún servidor." },
+    { heading: "2. Publicidad propia — Boludeando Ads", body: "Mostramos anuncios propios de otros juegos del hub y anuncios \"recompensados\" (a cambio de renovar vidas o volver a jugar), gestionados por nuestra propia plataforma, Boludeando Ads. Para esto enviamos a nuestro servidor (ads-api.boludeando.com) datos anónimos: un identificador de sesión generado en tu dispositivo (sin relación con tu identidad), tu país aproximado (por IP), tipo de dispositivo e idioma. Nunca incluye tu nombre, email ni ningún dato que te identifique." },
+    { heading: "3. Google Analytics", body: "Usamos Google Analytics (GA4) para entender cómo se usa el sitio (qué páginas se visitan, cuánto dura una partida) de forma agregada y anónima. Podés leer la política de privacidad de Google en policies.google.com/privacy." },
+    { heading: "4. Cookies", body: "Usamos almacenamiento local propio (para guardar tu idioma, tu progreso diario y tus preferencias) y cookies de Google Analytics para medir el uso del sitio. Al continuar usando el sitio, aceptás este uso." },
+    { heading: "5. Menores de edad", body: "Minados no está dirigido específicamente a menores de 13 años y no recolectamos a sabiendas información personal de menores." },
+    { heading: "6. Cambios en esta política", body: "Podemos actualizar esta política ocasionalmente. Los cambios se publican en esta misma página." },
+    { heading: "7. Contacto", body: "Para consultas sobre privacidad, escribinos a boludeando.app@gmail.com." },
+  ],
 };
 
 const en: Translation = {
@@ -248,6 +261,16 @@ const en: Translation = {
   menuPlay: "Play",
   menuPrivacy: "Privacy Policy",
   languageLabel: "Language",
+
+  privacySections: [
+    { heading: "1. Information we collect", body: "Minados doesn't require any registration or account. Your progress (whether you got each day's word right, how many letters and clues you found, how many times you restarted) is saved locally on your device (localStorage) and is never sent to any server." },
+    { heading: "2. Our own ads — Boludeando Ads", body: "We show our own ads for other games in the hub and \"rewarded\" ads (in exchange for refilling lives or retrying). These are managed by our own platform, Boludeando Ads. For this we send anonymous data to our server (ads-api.boludeando.com): a session identifier generated on your device (not linked to your identity), your approximate country (via IP), device type, and language. It never includes your name, email, or anything that identifies you." },
+    { heading: "3. Google Analytics", body: "We use Google Analytics (GA4) to understand how the site is used (which pages are visited, how long a game lasts) in an aggregated, anonymous way. You can read Google's privacy policy at policies.google.com/privacy." },
+    { heading: "4. Cookies", body: "We use our own local storage (to save your language, your daily progress, and your preferences) and Google Analytics cookies to measure site usage. By continuing to use the site, you accept this." },
+    { heading: "5. Children", body: "Minados is not directed at children under 13 and we do not knowingly collect personal information from them." },
+    { heading: "6. Changes to this policy", body: "We may update this policy occasionally. Changes are posted on this same page." },
+    { heading: "7. Contact", body: "For privacy questions, write to us at boludeando.app@gmail.com." },
+  ],
 };
 
 const pt: Translation = {
@@ -327,6 +350,16 @@ const pt: Translation = {
   menuPlay: "Jogar",
   menuPrivacy: "Politica de Privacidade",
   languageLabel: "Idioma",
+
+  privacySections: [
+    { heading: "1. Informacoes que coletamos", body: "O Minados nao exige cadastro nem conta. Seu progresso (se acertou ou nao a palavra de cada dia, quantas letras e pistas encontrou, quantas vezes reiniciou) e salvo localmente no seu dispositivo (localStorage) e nunca e enviado a nenhum servidor." },
+    { heading: "2. Publicidade propria — Boludeando Ads", body: "Exibimos anuncios proprios de outros jogos do hub e anuncios \"recompensados\" (em troca de renovar vidas ou tentar de novo), gerenciados pela nossa propria plataforma, Boludeando Ads. Para isso enviamos ao nosso servidor (ads-api.boludeando.com) dados anonimos: um identificador de sessao gerado no seu dispositivo (sem relacao com sua identidade), seu pais aproximado (por IP), tipo de dispositivo e idioma. Nunca inclui seu nome, email ou qualquer dado que te identifique." },
+    { heading: "3. Google Analytics", body: "Usamos o Google Analytics (GA4) para entender como o site e usado (quais paginas sao visitadas, quanto dura uma partida) de forma agregada e anonima. Voce pode ler a politica de privacidade do Google em policies.google.com/privacy." },
+    { heading: "4. Cookies", body: "Usamos armazenamento local proprio (para salvar seu idioma, seu progresso diario e suas preferencias) e cookies do Google Analytics para medir o uso do site. Ao continuar usando o site, voce aceita isso." },
+    { heading: "5. Menores de idade", body: "O Minados nao e direcionado especificamente a menores de 13 anos e nao coletamos intencionalmente informacoes pessoais de menores." },
+    { heading: "6. Alteracoes nesta politica", body: "Podemos atualizar esta politica ocasionalmente. As alteracoes sao publicadas nesta mesma pagina." },
+    { heading: "7. Contato", body: "Para duvidas sobre privacidade, escreva para boludeando.app@gmail.com." },
+  ],
 };
 
 export const translations: Record<SupportedLanguage, Translation> = { es, en, pt };

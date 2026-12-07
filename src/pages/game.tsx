@@ -33,6 +33,7 @@ import { buildShareText } from "../utils/shareText";
 import { buildMinadosResultPngFile } from "../utils/shareImage";
 import { useSyllableWrapBreakpoint } from "../hooks/useSyllableWrapBreakpoint";
 import { useRewardedAd } from "../ads/useRewardedAd";
+import HouseAdBanner from "../ads/HouseAdBanner";
 import RewardedAdModal from "../ads/RewardedAdModal";
 import { track } from "../lib/analytics";
 import { playToggleModeSound } from "../utils/sound";
@@ -846,12 +847,17 @@ export default function Game() {
               <Button onClick={() => navigate("/")} sx={{ color: "#777", fontWeight: 700 }}>
                 {t.backHome}
               </Button>
+
+              <HouseAdBanner slot="minados-gameover-banner" gameSlug="minados" locale={currentLanguage} />
             </>
           )}
         </Box>
 
         {stage === "play" && (
-          <HowToPlayCollapse title={t.howToPlayTitle} body={t.howToPlayBodyGame} />
+          <>
+            <HouseAdBanner slot="minados-game-banner" gameSlug="minados" locale={currentLanguage} />
+            <HowToPlayCollapse title={t.howToPlayTitle} body={t.howToPlayBodyGame} />
+          </>
         )}
       </Box>
 

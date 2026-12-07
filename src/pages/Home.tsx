@@ -6,6 +6,8 @@ import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import Layout from "../components/Layout";
 import HomePreviewBoard from "../components/HomePreviewBoard";
 import LanguageSelector from "../components/LanguageSelector";
+import HouseAdBanner from "../ads/HouseAdBanner";
+import HubAdPromoBanner from "../ads/HubAdPromoBanner";
 import SmileyIcon from "../components/icons/SmileyIcon";
 import { useLanguage } from "../i18n/LanguageContext";
 import { WEEK_DAY_KEYS, getCurrentDayKey, isDayAvailable, dateKeyForDayKey } from "../data/dailyPuzzles";
@@ -263,6 +265,8 @@ export default function Home() {
           </Box>
         </Box>
 
+        <HouseAdBanner slot="minados-home-double-banner" gameSlug="minados" locale={currentLanguage} format="banner_double" />
+
         <Box component="section" sx={{ backgroundColor: "rgba(0,0,0,0.18)", borderRadius: 4, px: 2, py: 2.5 }}>
           <Typography variant="h5" sx={{ fontWeight: 800, color: "#fff", mb: 1 }}>
             {t.whatIsTitle}
@@ -306,6 +310,12 @@ export default function Home() {
             </Box>
           </Box>
         </Box>
+
+        <HouseAdBanner slot="minados-home-double-banner-2" gameSlug="minados" locale={currentLanguage} format="banner_double" />
+
+        {/* Banner fijo "anunciá acá" — no es un ad_slot real, mismo
+            lugar/criterio que el resto del hub (siempre al final). */}
+        <HubAdPromoBanner locale={currentLanguage} />
       </Box>
     </Layout>
   );

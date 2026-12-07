@@ -9,6 +9,39 @@
 import { MinadoGrid } from "../game/types";
 import { HIDDEN_BG, REVEALED_BG, FOUND_BG, EXPLODED_BG, NUMBER_COLORS } from "../components/boardTheme";
 
+// Réplica a escala de MineIcon.tsx (viewBox 24x24: mástil de 8 púas +
+// cuerpo negro + brillito blanco) — pedido real: "las bombas sean como
+// las de las grillas y no solo un circulito".
+function drawMineIcon(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
+  const s = size / 24;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = "#000";
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1.6 * s;
+  ctx.beginPath();
+  ctx.moveTo(0, -9.5 * s);
+  ctx.lineTo(0, 9.5 * s);
+  ctx.moveTo(-9.5 * s, 0);
+  ctx.lineTo(9.5 * s, 0);
+  ctx.moveTo(-6.5 * s, -6.5 * s);
+  ctx.lineTo(6.5 * s, 6.5 * s);
+  ctx.moveTo(6.5 * s, -6.5 * s);
+  ctx.lineTo(-6.5 * s, 6.5 * s);
+  ctx.stroke();
+
+  ctx.fillStyle = "#000";
+  ctx.beginPath();
+  ctx.arc(0, 0, 6 * s, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(-2.3 * s, -2.3 * s, 1.3 * s, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -118,7 +151,12 @@ export async function buildMinadosResultPngFile(
         : HIDDEN_BG;
       ctx.fillStyle = bg;
       ctx.fillRect(x, y, cell, cell);
-      ctx.strokeStyle = "rgba(255,255,255,0.6)";
+      // Gris neutro semitransparente: se ve tanto sobre el rojo de las
+      // celdas ocultas como sobre el blanco de las reveladas — el blanco
+      // semitransparente de antes quedaba invisible ahí, así que los
+      // números parecían sueltos sin separación entre celdas (pedido
+      // real: "que se vean las separaciones en la grilla").
+      ctx.strokeStyle = "rgba(0,0,0,0.22)";
       ctx.lineWidth = 1;
       ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
 
@@ -144,10 +182,7 @@ export async function buildMinadosResultPngFile(
         ctx.closePath();
         ctx.fill();
       } else if (gridCell.state === "exploded") {
-        ctx.fillStyle = "#000";
-        ctx.beginPath();
-        ctx.arc(x + cell / 2, y + cell / 2, cell * 0.28, 0, Math.PI * 2);
-        ctx.fill();
+        drawMineIcon(ctx, x + cell / 2, y + cell / 2, cell * 0.8);
       }
     }
   }
