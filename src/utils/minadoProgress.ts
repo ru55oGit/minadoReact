@@ -19,6 +19,10 @@ export interface DayProgress {
   // sigue sumando aunque el día siga "not_started"); lettersFound/cluesFound
   // quedan fijos recién al completarse.
   restartCount: number;
+  // Vidas gastadas en el intento final (sobrevive a los refills vía
+  // anuncio — pedido real: "como ahora podés recargar vidas cuando mirás
+  // un anuncio, sumá una card más con las vidas usadas").
+  livesUsed: number;
   lettersFound: number;
   cluesFound: number;
   // Snapshot de la grilla tal como quedó al terminar — para que "Ver
@@ -38,7 +42,7 @@ export interface DayProgress {
 const STORAGE_KEY = "minado_progress_v1";
 const NOT_STARTED: DayProgress = {
   status: "not_started", correct: false, updatedAt: "",
-  restartCount: 0, lettersFound: 0, cluesFound: 0, finalGrid: null, guessedWord: "",
+  restartCount: 0, livesUsed: 0, lettersFound: 0, cluesFound: 0, finalGrid: null, guessedWord: "",
 };
 
 interface ProgressStore {
@@ -72,6 +76,7 @@ export function getDayProgress(scopeKey: string): DayProgress {
 }
 
 export interface FinishedGameStats {
+  livesUsed: number;
   lettersFound: number;
   cluesFound: number;
   finalGrid: MinadoGrid;
@@ -86,6 +91,7 @@ export function saveDayProgress(scopeKey: string, correct: boolean, stats: Finis
     correct,
     updatedAt: new Date().toISOString(),
     restartCount: previous.restartCount,
+    livesUsed: stats.livesUsed,
     lettersFound: stats.lettersFound,
     cluesFound: stats.cluesFound,
     finalGrid: stats.finalGrid,

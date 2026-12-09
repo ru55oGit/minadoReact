@@ -63,12 +63,14 @@ export interface MinadosShareLabels {
   resultLine: string; // t.dailyResultCorrect / t.dailyResultWrong
   dateLine: string; // "domingo, 29 de noviembre · Minados #698"
   restartsLabel: string;
+  livesLabel: string;
   lettersLabel: string;
   cluesLabel: string;
 }
 
 export interface MinadosShareStats {
   restartCount: number;
+  livesUsed: number;
   lettersFound: number;
   lettersTotal: number;
   cluesFound: number;
@@ -86,17 +88,29 @@ export async function buildMinadosResultPngFile(
   const padding = 20;
   const gridRows = grid.length;
   const gridCols = grid[0]?.length ?? 0;
-  const cell = Math.floor((width - padding * 2) / Math.max(1, gridCols));
+
+  // Fondo blanco SIN radius, que recubre la grilla de forma simétrica
+  // (mismo margen interno en los 4 lados) — pedido real: "al fondo
+  // blanco con radius, sacale el radius y que recubra simétricamente la
+  // grilla". Las estadísticas quedan FUERA de este fondo, directo sobre
+  // el degradé (pedido real: "las 3 cards con estadísticas sacalas fuera
+  // del fondo blanco, que el fondo blanco solo envuelva la grilla").
+  const whiteBoxX = padding;
+  const whiteBoxWidth = width - padding * 2;
+  const cardInnerPadding = 14;
+  const cell = Math.floor((whiteBoxWidth - cardInnerPadding * 2) / Math.max(1, gridCols));
   const gridWidth = cell * gridCols;
   const gridHeight = cell * gridRows;
-  const gridX = Math.round((width - gridWidth) / 2);
+  const gridX = whiteBoxX + Math.round((whiteBoxWidth - gridWidth) / 2);
 
   const headerHeight = 150;
-  const cardTop = headerHeight;
-  const cardInnerPadding = 14;
-  const statsHeight = 54;
-  const cardHeight = cardInnerPadding * 2 + gridHeight + statsHeight;
-  const height = cardTop + cardHeight + padding;
+  const whiteBoxY = headerHeight;
+  const whiteBoxHeight = cardInnerPadding * 2 + gridHeight;
+
+  const statsGap = 16;
+  const statsY = whiteBoxY + whiteBoxHeight + statsGap;
+  const chipHeight = 50;
+  const height = statsY + chipHeight + padding;
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -127,15 +141,14 @@ export async function buildMinadosResultPngFile(
   ctx.fillStyle = COLOR_MUTED;
   ctx.fillText(labels.dateLine, width / 2, 100);
 
-  // Card blanca detrás de la grilla + estadísticas.
+  // Fondo blanco: SOLO la grilla, sin radius.
   ctx.fillStyle = COLOR_WHITE;
-  roundRectPath(ctx, padding, cardTop, width - padding * 2, cardHeight, 16);
-  ctx.fill();
+  ctx.fillRect(whiteBoxX, whiteBoxY, whiteBoxWidth, whiteBoxHeight);
 
   // Grilla: mismos colores que el tablero real (boardTheme.ts), sin el
   // bisel 3D — una foto plana alcanza para un resultado, no hace falta
   // replicar el relieve de Windows acá.
-  const gridY = cardTop + cardInnerPadding;
+  const gridY = whiteBoxY + cardInnerPadding;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `bold ${Math.round(cell * 0.5)}px monospace`;
@@ -187,33 +200,39 @@ export async function buildMinadosResultPngFile(
     }
   }
 
-  // Estadísticas, como 3 chips iguales al resto del hub.
-  const statsY = gridY + gridHeight + 14;
+  // Estadísticas: 4 mini-cards (valor arriba, label abajo) FUERA del
+  // fondo blanco, directo sobre el degradé — mismo estilo que las cards
+  // de la pantalla en vivo (game.tsx), no los chips de una sola línea de
+  // antes. Pedido real: "suma una card más con las vidas usadas" (ahora
+  // que se puede recargar vidas viendo un anuncio, "Reinicios" solo no
+  // alcanza para saber qué tan ajustada vino la partida).
   const statChips = [
-    `${labels.restartsLabel}: ${stats.restartCount}`,
-    `${labels.lettersLabel}: ${stats.lettersFound}/${stats.lettersTotal}`,
-    `${labels.cluesLabel}: ${stats.cluesFound}/${stats.cluesTotal}`,
+    { value: String(stats.restartCount), label: labels.restartsLabel },
+    { value: String(stats.livesUsed), label: labels.livesLabel },
+    { value: `${stats.lettersFound}/${stats.lettersTotal}`, label: labels.lettersLabel },
+    { value: `${stats.cluesFound}/${stats.cluesTotal}`, label: labels.cluesLabel },
   ];
-  ctx.font = "bold 12px monospace";
+  const chipGap = 8;
+  const chipWidth = (whiteBoxWidth - chipGap * (statChips.length - 1)) / statChips.length;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const chipGap = 8;
-  const chipWidths = statChips.map((label) => ctx.measureText(label).width + 16);
-  const totalChipsWidth = chipWidths.reduce((a, b) => a + b, 0) + chipGap * (statChips.length - 1);
-  let chipX = (width - totalChipsWidth) / 2;
-  const chipHeight = 30;
-  statChips.forEach((label, i) => {
-    const chipWidth = chipWidths[i];
+  statChips.forEach((chip, i) => {
+    const chipX = whiteBoxX + i * (chipWidth + chipGap);
     ctx.fillStyle = "#eeeeee";
     roundRectPath(ctx, chipX, statsY, chipWidth, chipHeight, 8);
     ctx.fill();
     ctx.strokeStyle = "#888";
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 2;
     roundRectPath(ctx, chipX, statsY, chipWidth, chipHeight, 8);
     ctx.stroke();
+
+    ctx.font = "bold 17px sans-serif";
     ctx.fillStyle = "#333333";
-    ctx.fillText(label, chipX + chipWidth / 2, statsY + chipHeight / 2 + 1);
-    chipX += chipWidth + chipGap;
+    ctx.fillText(chip.value, chipX + chipWidth / 2, statsY + chipHeight * 0.38);
+
+    ctx.font = "bold 10px sans-serif";
+    ctx.fillStyle = "#777777";
+    ctx.fillText(chip.label, chipX + chipWidth / 2, statsY + chipHeight * 0.74);
   });
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));

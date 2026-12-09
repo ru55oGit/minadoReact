@@ -118,7 +118,7 @@ export default function Game() {
   // Mostrados en la pantalla de resultado — pedido real: "un contador
   // por día de cuántas veces reinició el buscavidas... y estadísticas de
   // las minas y pistas encontradas".
-  const [doneStats, setDoneStats] = useState({ restartCount: 0, lettersFound: 0, cluesFound: 0, guessedWord: "" });
+  const [doneStats, setDoneStats] = useState({ restartCount: 0, livesUsed: 0, lettersFound: 0, cluesFound: 0, guessedWord: "" });
   // Grilla a mostrar en la pantalla de resultado — por default la del
   // tablero en vivo, pero al volver a ver un día YA jugado (desde la
   // Home, "Ver resultado") se pisa con el snapshot guardado (ver abajo),
@@ -181,7 +181,7 @@ export default function Game() {
     const progress = getDayProgress(scopeKey);
     if (progress.status === "completed") {
       setFinalCorrect(progress.correct);
-      setDoneStats({ restartCount: progress.restartCount, lettersFound: progress.lettersFound, cluesFound: progress.cluesFound, guessedWord: progress.guessedWord });
+      setDoneStats({ restartCount: progress.restartCount, livesUsed: progress.livesUsed, lettersFound: progress.lettersFound, cluesFound: progress.cluesFound, guessedWord: progress.guessedWord });
       setFinalGrid(progress.finalGrid);
       setStage("done");
       return;
@@ -270,13 +270,14 @@ export default function Game() {
       if (chars.some((ch) => ch.length === 0)) return;
       const correct = normalize(chars.join("")) === normalize(puzzle.answer);
       const stats = {
+        livesUsed: board.livesUsed,
         lettersFound: board.foundLetters.length,
         cluesFound: countCompletedClues(board.foundLetters, clueRanges),
         finalGrid: board.grid,
         guessedWord: chars.join(""),
       };
       saveDayProgress(scopeKey, correct, stats);
-      setDoneStats({ restartCount: getDayProgress(scopeKey).restartCount, lettersFound: stats.lettersFound, cluesFound: stats.cluesFound, guessedWord: stats.guessedWord });
+      setDoneStats({ restartCount: getDayProgress(scopeKey).restartCount, livesUsed: stats.livesUsed, lettersFound: stats.lettersFound, cluesFound: stats.cluesFound, guessedWord: stats.guessedWord });
       setFinalGrid(board.grid);
       setFinalCorrect(correct);
       setKeyboardOpen(false);
@@ -287,7 +288,7 @@ export default function Game() {
         clues_found: stats.cluesFound,
       });
     },
-    [puzzle, scopeKey, board.grid, board.foundLetters, clueRanges, isBonus, dayKey],
+    [puzzle, scopeKey, board.grid, board.foundLetters, board.livesUsed, clueRanges, isBonus, dayKey],
   );
 
   // La Ñ solo tiene sentido en español — en/pt (en esta versión, sin
@@ -368,11 +369,13 @@ export default function Game() {
           resultLine: finalCorrect ? t.dailyResultCorrect : t.dailyResultWrong,
           dateLine: isBonus ? puzzleDateLabel : `${puzzleDateLabel} · Minados #${gameNumber}`,
           restartsLabel: t.statsRestartsLabel,
+          livesLabel: t.statsLivesLabel,
           lettersLabel: t.statsLettersLabel,
           cluesLabel: t.statsCluesLabel,
         },
         {
           restartCount: doneStats.restartCount,
+          livesUsed: doneStats.livesUsed,
           lettersFound: doneStats.lettersFound,
           lettersTotal: combinedWord.length,
           cluesFound: doneStats.cluesFound,
@@ -758,10 +761,13 @@ export default function Game() {
 
               {/* Estadísticas de la partida (pedido real: "un contador
                   por día de cuántas veces reinició el buscavidas... y
-                  estadísticas de las minas y pistas encontradas"). */}
-              <Box sx={{ display: "flex", justifyContent: "center", gap: 1, width: "100%" }}>
+                  estadísticas de las minas y pistas encontradas" +
+                  "como ahora podés recargar vidas... sumá una card más
+                  con las vidas usadas"). */}
+              <Box sx={{ display: "flex", justifyContent: "center", gap: 0.75, width: "100%" }}>
                 {[
                   { label: t.statsRestartsLabel, value: String(doneStats.restartCount) },
+                  { label: t.statsLivesLabel, value: String(doneStats.livesUsed) },
                   { label: t.statsLettersLabel, value: `${doneStats.lettersFound}/${combinedWord.length}` },
                   { label: t.statsCluesLabel, value: `${doneStats.cluesFound}/${puzzle.clueWords.length}` },
                 ].map((stat, i) => (
@@ -772,15 +778,15 @@ export default function Game() {
                       backgroundColor: "#eeeeee",
                       border: "2px solid #888",
                       borderRadius: 2,
-                      p: 1,
+                      p: 0.75,
                       display: "flex",
                       flexDirection: "column",
                       alignItems: "center",
                       gap: 0.25,
                     }}
                   >
-                    <Typography sx={{ fontWeight: 800, fontSize: 20, color: "#333" }}>{stat.value}</Typography>
-                    <Typography sx={{ fontWeight: 700, fontSize: 11, color: "#777", textAlign: "center" }}>{stat.label}</Typography>
+                    <Typography sx={{ fontWeight: 800, fontSize: 17, color: "#333" }}>{stat.value}</Typography>
+                    <Typography sx={{ fontWeight: 700, fontSize: 10, color: "#777", textAlign: "center" }}>{stat.label}</Typography>
                   </Box>
                 ))}
               </Box>

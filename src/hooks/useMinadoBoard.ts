@@ -48,19 +48,30 @@ export function useMinadoBoard(word: string, size: number = GRID_SIZE) {
   const [foundLetters, setFoundLetters] = useState<FoundLetter[]>([]);
   const [phase, setPhase] = useState<BoardPhase>("playing");
   const [lives, setLives] = useState(MAX_LIVES);
+  // Cuántas vidas se gastaron en ESTE intento — a diferencia de `lives`
+  // (las que quedan), esto NO vuelve a subir con refillLives() (pedido
+  // real: "como ahora podés recargar vidas cuando mirás un anuncio, sumá
+  // una card más con las vidas usadas" — necesita sobrevivir al refill
+  // para no subestimar el total). Igual que lettersFound/cluesFound, es
+  // un contador por intento: se reinicia con el resto del tablero en
+  // resetBoard(), no se persiste acá (eso lo hace minadoProgress.ts).
+  const [livesUsed, setLivesUsed] = useState(0);
   const gridRef = useRef(grid);
   const foundRef = useRef(foundLetters);
   const livesRef = useRef(lives);
+  const livesUsedRef = useRef(livesUsed);
 
   function resetBoard() {
     const fresh = createEmptyGrid(size);
     gridRef.current = fresh;
     foundRef.current = [];
     livesRef.current = MAX_LIVES;
+    livesUsedRef.current = 0;
     setGrid(fresh);
     setFoundLetters([]);
     setPhase("playing");
     setLives(MAX_LIVES);
+    setLivesUsed(0);
   }
 
   useEffect(() => {
@@ -94,6 +105,8 @@ export function useMinadoBoard(word: string, size: number = GRID_SIZE) {
     const remainingLives = livesRef.current - 1;
     livesRef.current = remainingLives;
     setLives(remainingLives);
+    livesUsedRef.current += 1;
+    setLivesUsed(livesUsedRef.current);
     playLoseLifeSound();
     if (remainingLives <= 0) setPhase("lost");
   }
@@ -159,5 +172,5 @@ export function useMinadoBoard(word: string, size: number = GRID_SIZE) {
     [phase, word],
   );
 
-  return { grid, foundLetters, phase, lives, revealCell, flagCell, reset: resetBoard, refillLives };
+  return { grid, foundLetters, phase, lives, livesUsed, revealCell, flagCell, reset: resetBoard, refillLives };
 }

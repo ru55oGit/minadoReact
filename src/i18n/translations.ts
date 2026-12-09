@@ -65,6 +65,7 @@ export interface Translation {
   dailyResultCorrect: string;
   dailyResultWrong: string;
   statsRestartsLabel: string;
+  statsLivesLabel: string;
   statsLettersLabel: string;
   statsCluesLabel: string;
   shareButton: string;
@@ -149,6 +150,7 @@ const es: Translation = {
   dailyResultCorrect: "¡Acertaste la palabra del día!",
   dailyResultWrong: "No acertaste la palabra del día",
   statsRestartsLabel: "Reinicios",
+  statsLivesLabel: "Vidas",
   statsLettersLabel: "Letras",
   statsCluesLabel: "Pistas",
   shareButton: "Compartir resultado",
@@ -238,6 +240,7 @@ const en: Translation = {
   dailyResultCorrect: "You got today's word!",
   dailyResultWrong: "You didn't get today's word",
   statsRestartsLabel: "Restarts",
+  statsLivesLabel: "Lives",
   statsLettersLabel: "Letters",
   statsCluesLabel: "Clues",
   shareButton: "Share result",
@@ -327,6 +330,7 @@ const pt: Translation = {
   dailyResultCorrect: "Voce acertou a palavra do dia!",
   dailyResultWrong: "Voce nao acertou a palavra do dia",
   statsRestartsLabel: "Reinícios",
+  statsLivesLabel: "Vidas",
   statsLettersLabel: "Letras",
   statsCluesLabel: "Pistas",
   shareButton: "Compartilhar resultado",
